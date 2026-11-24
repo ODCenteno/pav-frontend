@@ -63,7 +63,6 @@ describe("responsive sources reach the components", () => {
   it("the community page passes the community sources", () => {
     const page = read("components/community-page/CommunityPage.astro");
     expect(page).toMatch(/<CommunityHero[^>]*imageSources=\{community\.imageSources\}/);
-    expect(page).toMatch(/<Highlights[^>]*imageSources=\{community\.imageSources\}/);
     expect(page).toMatch(/<CommunityGallery[^>]*imageSources=\{community\.imageSources\}/);
   });
 });

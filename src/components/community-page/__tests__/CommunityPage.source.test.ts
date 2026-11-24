@@ -9,7 +9,7 @@ const read = (name: string) => readFileSync(resolve(__dirname, "..", name), "utf
 describe("CommunityPage", () => {
   const source = read("CommunityPage.astro");
 
-  it("renders the ten sections in the order of the brief", () => {
+  it("renders the nine sections in order", () => {
     const markers = [
       "<CommunityHero",
       "<CommunityIntro",
@@ -17,7 +17,6 @@ describe("CommunityPage", () => {
       "<GuideHistory",
       "<CommunityDirections",
       "<CommunityTouristMap",
-      "<Highlights",
       "<QuickFacts",
       "<CommunityGallery",
       "<CtaSection",
@@ -37,11 +36,16 @@ describe("CommunityPage", () => {
     expect(source).toMatch(/listingsForCommunity\(/);
   });
 
-  it("reuses the guide history, home highlights, quick facts and CTA components", () => {
+  it("reuses the guide history, quick facts and CTA components", () => {
     expect(source).toMatch(/import GuideHistory from ["']@\/components\/guide\/GuideHistory\.astro["']/);
-    expect(source).toMatch(/import Highlights from ["']@\/components\/main\/highlights\/Highlights\.astro["']/);
     expect(source).toMatch(/import QuickFacts from ["']@\/components\/main\/quickFacts\/QuickFacts\.astro["']/);
     expect(source).toMatch(/import CtaSection from ["']@\/components\/main\/CTA\/CtaSection\.astro["']/);
+  });
+
+  it("does not import or render the Highlights section", () => {
+    expect(source).not.toMatch(/import Highlights\b/);
+    expect(source).not.toContain("<Highlights");
+    expect(source).not.toContain("highlightsHeader");
   });
 
   it("drops the \"Qué hacer\" slot from quick facts, like the home (PDF: remove that box)", () => {
