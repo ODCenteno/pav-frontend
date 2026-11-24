@@ -51,8 +51,8 @@ describe("F1 header (desktop)", () => {
     expect(header).toMatch(/<CommunityBadge\s+community=\{community\}/);
   });
 
-  it("keeps the EN switch", () => {
-    expect(header).toContain('id="i18n-toggle"');
+  it("renders the language selector", () => {
+    expect(header).toMatch(/<LanguageSelector\s+variant="disclosure"/);
   });
 
   it("wires the submenu behavior from communityMenu.ts", () => {
@@ -81,10 +81,10 @@ describe("F1 mobile menu", () => {
     expect(overlay).not.toContain("aria-controls=\"community-submenu\"");
   });
 
-  it("links good practices and favorites and keeps the EN switch", () => {
+  it("links good practices and favorites and shows both languages", () => {
     expect(overlay).toContain("goodPracticesPath(locale)");
     expect(overlay).toContain("favoritesPath(locale)");
-    expect(overlay).toContain('id="i18n-toggle-mobile"');
+    expect(overlay).toMatch(/<LanguageSelector\s+variant="inline"/);
   });
 
   it("drops the experiences link", () => {

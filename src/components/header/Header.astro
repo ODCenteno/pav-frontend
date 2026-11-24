@@ -8,6 +8,7 @@ import { getCommunities } from "@/lib/cms/community";
 import SvgIcon from "../icons/SvgIcon.astro";
 import { SITE_BRAND_NAME, brandLines } from "@/config/brand";
 import CommunityBadge from "@/components/community-badge/CommunityBadge.astro";
+import LanguageSelector from "@/components/language-selector/LanguageSelector.astro";
 
 interface Props {
   logoImage?: string;
@@ -21,17 +22,6 @@ const logoAlt = `${brandName} Logo`;
 const locale = Astro.currentLocale || "es";
 const t = useTranslations(locale);
 const communities = await getCommunities(locale);
-
-const locales = ["en", "es"];
-const alternateLocaleCode = locales.find((l) => l !== locale);
-
-let alternateLang;
-if (alternateLocaleCode) {
-  alternateLang = {
-    locale: alternateLocaleCode,
-    url: navigation.toggleLocale(Astro.url.pathname, locale, alternateLocaleCode),
-  };
-}
 ---
 
 <header class="site-header">
@@ -67,15 +57,7 @@ if (alternateLocaleCode) {
           </ul>
         </li>
         <li><a class="main-nav--link" href={favoritesPath(locale)} data-key="nav_favorites">{t("nav.favorites")}</a></li>
-        {
-          alternateLang && (
-            <li>
-              <a id="i18n-toggle" href={alternateLang.url} class="btn btn-outline btn-sm" lang={alternateLang.locale}>
-                {alternateLang.locale.substring(0, 2).toUpperCase()}
-              </a>
-            </li>
-          )
-        }
+        <li><LanguageSelector variant="disclosure" /></li>
       </ul>
     </nav>
 
@@ -88,24 +70,19 @@ if (alternateLocaleCode) {
 </header>
 
 <script>
-  import { navigate } from "astro:transitions/client";
   import { initCommunityMenu } from "./communityMenu";
+  import { initLanguageSelector } from "@/components/language-selector/languageSelector";
 
   let cleanupCommunityMenu: (() => void) | undefined;
+  let cleanupLanguageSelector: (() => void) | undefined;
 
   document.addEventListener("astro:page-load", () => {
     cleanupCommunityMenu?.();
+    cleanupLanguageSelector?.();
     const communityMenu = document.querySelector<HTMLElement>("[data-community-menu]");
     cleanupCommunityMenu = communityMenu ? initCommunityMenu(communityMenu) : undefined;
 
-    // Basic i18n toggle navigation
-    const i18nToggle = document.getElementById("i18n-toggle");
-    if (i18nToggle) {
-      i18nToggle.addEventListener("click", (e) => {
-        e.preventDefault();
-        const href = (e.currentTarget as HTMLAnchorElement).href;
-        navigate(href);
-      });
-    }
+    const languageSelector = document.querySelector<HTMLDetailsElement>("#main-navigation [data-language-selector]");
+    cleanupLanguageSelector = languageSelector ? initLanguageSelector(languageSelector, communityMenu) : undefined;
   });
 </script>

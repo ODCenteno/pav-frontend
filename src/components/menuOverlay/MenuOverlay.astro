@@ -6,21 +6,11 @@ import { getCommunities } from "@/lib/cms/community";
 import SvgIcon from "../icons/SvgIcon.astro";
 import CommunityBadge from "@/components/community-badge/CommunityBadge.astro";
 import InstallApp from "./InstallApp.astro";
+import LanguageSelector from "@/components/language-selector/LanguageSelector.astro";
 
 const locale = Astro.currentLocale || "es";
 const t = useTranslations(locale);
 const communities = await getCommunities(locale);
-
-const locales = ["en", "es"];
-const alternateLocaleCode = locales.find((l) => l !== locale);
-
-let alternateLang;
-if (alternateLocaleCode) {
-  alternateLang = {
-    locale: alternateLocaleCode,
-    url: navigation.toggleLocale(Astro.url.pathname, locale, alternateLocaleCode),
-  };
-}
 ---
 
 <div id="mobile-menu-overlay" class="mobile-menu__overlay menu-overlay--hidden" role="dialog" aria-modal="true" aria-label={t("nav.mobileMenu")}>
@@ -40,16 +30,7 @@ if (alternateLocaleCode) {
         </li>
       ))}
       <li><a class="mobile-nav--link" href={favoritesPath(locale)} data-key="nav_favorites">{t("nav.favorites")}</a></li>
-      
-      {
-        alternateLang && (
-          <li class="mobile-nav--i18n">
-            <a id="i18n-toggle-mobile" href={alternateLang.url} class="btn btn-outline btn-sm">
-              {alternateLang.locale.substring(0, 2).toUpperCase()}
-            </a>
-          </li>
-        )
-      }
+      <li class="mobile-nav--i18n"><LanguageSelector variant="inline" /></li>
     </ul>
 
     <InstallApp />
@@ -57,13 +38,10 @@ if (alternateLocaleCode) {
 </div>
 
 <script>
-  import { navigate } from "astro:transitions/client";
-
   function initMenuOverlay() {
     const mobileMenuBtn = document.querySelector<HTMLButtonElement>(".mobile-menu-btn");
     const menuOverlay = document.getElementById("mobile-menu-overlay");
     const closeBtn = document.querySelector<HTMLButtonElement>(".mobile-menu__close-btn");
-    const i18nToggleMobile = document.getElementById("i18n-toggle-mobile");
 
     if (!mobileMenuBtn || !menuOverlay || !closeBtn) return;
 
@@ -95,20 +73,10 @@ if (alternateLocaleCode) {
     });
 
     // Close on link click
-    const navLinks = menuOverlay.querySelectorAll(".mobile-nav--link");
+    const navLinks = menuOverlay.querySelectorAll(".mobile-nav--link, [data-language-link]");
     navLinks.forEach(link => {
       link.addEventListener("click", () => toggleMenu(false));
     });
-
-    // i18n toggle mobile
-    if (i18nToggleMobile) {
-      i18nToggleMobile.addEventListener("click", (e) => {
-        e.preventDefault();
-        toggleMenu(false);
-        const href = (e.currentTarget as HTMLAnchorElement).href;
-        navigate(href);
-      });
-    }
   }
 
   // Handle transitions

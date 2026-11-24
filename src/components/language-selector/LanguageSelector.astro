@@ -1,0 +1,42 @@
+---
+import "./languageSelector.css";
+import { useTranslations } from "@/i18n/utils";
+import { getLanguageOptions } from "@/lib/languageOptions";
+import LanguageLinks from "./LanguageLinks.astro";
+
+interface Props {
+  /** "disclosure" for the desktop header, "inline" for the mobile overlay. */
+  variant: "disclosure" | "inline";
+}
+
+const { variant } = Astro.props;
+const locale = Astro.currentLocale || "es";
+const t = useTranslations(locale);
+const options = await getLanguageOptions(Astro.url.pathname, locale);
+const current = options.find((option) => option.current) ?? options[0];
+---
+
+{variant === "disclosure" ? (
+  <details class="language-selector" data-language-selector>
+    <summary class="language-selector__trigger" aria-label={t("nav.languageSelector", { language: current.label })}>
+      <svg class="language-selector__globe" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18" />
+          <path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" />
+        </g>
+      </svg>
+      <span>{current.label}</span>
+      <svg class="language-selector__chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </summary>
+    <div class="language-selector__panel">
+      <LanguageLinks options={options} />
+    </div>
+  </details>
+) : (
+  <div class="language-selector--inline" role="group" aria-label={t("nav.languageOptions")} data-language-options>
+    <LanguageLinks options={options} />
+  </div>
+)}

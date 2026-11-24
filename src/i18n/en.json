@@ -14,7 +14,9 @@
     "mainLabel": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "mobileMenu": "Menu"
+    "mobileMenu": "Menu",
+    "languageSelector": "Current language: {{language}}. Change language",
+    "languageOptions": "Choose language"
   },
   "hero": {
     "title": "Puerto Agua Verde & <span class=\"highlight-text\">Rancho San Cosme</span>",
