@@ -124,3 +124,26 @@ describe("buenas-practicas routes", () => {
     });
   }
 });
+
+describe("GuideFishingRefuge layout", () => {
+  const guideDir = resolve(DIR, "../guide");
+  const source = read(resolve(guideDir, "GuideFishingRefuge.astro"));
+  const css = read(resolve(guideDir, "guideFishing.css"));
+
+  it("renders the media band before the content", () => {
+    expect(source.indexOf('class="guide-fishing__media"')).toBeLessThan(
+      source.indexOf('class="guide-fishing__content"'),
+    );
+  });
+
+  it("stacks the media band on top at every breakpoint", () => {
+    expect(css).not.toMatch(/grid-template-columns:\s*1fr\s+1\.4fr/);
+  });
+
+  it("makes the media a full-width band instead of a square tile", () => {
+    const inner = css.match(/\.guide-fishing__media-inner\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(inner).not.toMatch(/aspect-ratio/);
+    expect(inner).not.toMatch(/max-width/);
+    expect(inner).toMatch(/width:\s*100%/);
+  });
+});
