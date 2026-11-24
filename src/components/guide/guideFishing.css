@@ -20,7 +20,6 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-lg);
-    align-items: center;
 }
 
 .guide-fishing__media {
@@ -31,8 +30,7 @@
 
 .guide-fishing__media-inner {
     width: 100%;
-    max-width: 320px;
-    aspect-ratio: 1 / 1;
+    min-height: 112px;
     border-radius: var(--radius-lg);
     background: var(--color-coral);
     color: var(--color-white);
@@ -59,8 +57,14 @@
 }
 
 .guide-fishing__media-icon {
-    width: 96px;
-    height: 96px;
+    width: 64px;
+    height: 64px;
+}
+
+.guide-fishing__content {
+    width: 100%;
+    max-width: 56rem;
+    justify-self: center;
 }
 
 .guide-fishing__title {
@@ -117,7 +121,7 @@
 }
 
 @media (min-width: 768px) {
-    .guide-fishing__grid {
-        grid-template-columns: 1fr 1.4fr;
+    .guide-fishing__media-inner {
+        min-height: 144px;
     }
 }
