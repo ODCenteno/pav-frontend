@@ -4,6 +4,7 @@
  * Falls back to local defaults when CMS is unavailable.
  */
 import { getGlobalSettings } from "@/lib/cms";
+import { rethrowIfFatal } from "@/lib/cms/http";
 import type { GlobalSettings } from "@/types/site-content.type";
 import { SITE_BRAND_NAME } from "./brand";
 
@@ -48,6 +49,7 @@ export async function getSiteSettings(): Promise<GlobalSettings> {
       return globalSettings;
     }
   } catch (error) {
+    rethrowIfFatal(error);
     console.warn('[siteSettings] Failed to fetch from Strapi, using defaults:', error);
   }
   return siteSettings;

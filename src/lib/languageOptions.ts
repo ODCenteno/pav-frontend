@@ -1,5 +1,6 @@
 import { getListingSlugsWithFallback } from "@/lib/cms";
 import { getCommunities } from "@/lib/cms/community";
+import { rethrowIfFatal } from "@/lib/cms/http";
 import {
   languageOptionsFor,
   requiredAvailability,
@@ -25,7 +26,9 @@ async function availabilityFor(pathname: string, target: SiteLocale): Promise<Lo
       const communities = await getCommunities(STRAPI_LOCALE[target]);
       return { communities: communities.map((community) => community.slug) };
     }
-  } catch {
+  } catch (error) {
+    // A broken CMS must still fail a production build.
+    rethrowIfFatal(error);
     return {};
   }
   return {};

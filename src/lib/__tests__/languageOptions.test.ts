@@ -9,6 +9,7 @@ vi.mock("@/lib/cms", () => ({ getListingSlugsWithFallback }));
 vi.mock("@/lib/cms/community", () => ({ getCommunities }));
 
 import { getLanguageOptions } from "../languageOptions";
+import { CmsError } from "@/lib/cms/http";
 
 const hrefOf = (options: { locale: string; href: string }[], locale: string) =>
   options.find((o) => o.locale === locale)?.href;
@@ -58,5 +59,14 @@ describe("getLanguageOptions", () => {
     getCommunities.mockRejectedValue(new Error("CMS down"));
     expect(hrefOf(await getLanguageOptions("/sitios/museo-la-concha/", "es"), "en")).toBe("/en/sitios/");
     expect(hrefOf(await getLanguageOptions("/comunidades/rancho-san-cosme/", "es"), "en")).toBe("/en/");
+  });
+
+  it("lets a broken CMS fail a production build instead of hiding it", async () => {
+    vi.stubEnv("PROD", true);
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("STRAPI_USE_DEV_FALLBACK", undefined as unknown as string);
+    getListingSlugsWithFallback.mockRejectedValue(new CmsError("GET /listings failed: HTTP 500", 500));
+    await expect(getLanguageOptions("/sitios/museo-la-concha/", "es")).rejects.toThrow(/500/);
+    vi.unstubAllEnvs();
   });
 });

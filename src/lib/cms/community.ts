@@ -17,6 +17,7 @@ import {
 // `getCommunityBySlug` fetcher, and the import would collide in this scope.
 import { communities, getCommunityBySlug as getFixtureBySlug } from '../../data/communities';
 import { safe, strapiGet, toStrapiLocale } from './http';
+import { assertMinimumItems } from '../buildGuard';
 
 /** Contract §9 populate set for `GET /api/communities`. */
 const COMMUNITY_POPULATE: Record<string, string> = {
@@ -77,8 +78,9 @@ function communityFromFixture(slug: string, locale: string): Community | null {
 }
 
 /**
- * All communities ordered by `order` (CMS `sort=order:asc`). Falls back to
- * both fixture communities when the CMS returns nothing.
+ * All communities ordered by `order` (CMS `sort=order:asc`). Outside strict
+ * builds, falls back to both fixture communities when the CMS returns
+ * nothing; a strict production build fails instead (see buildGuard.ts).
  */
 export async function getCommunities(locale: string = 'es-MX'): Promise<Community[]> {
   const fromCms = await safe(() =>
@@ -88,6 +90,7 @@ export async function getCommunities(locale: string = 'es-MX'): Promise<Communit
       ...COMMUNITY_POPULATE,
     }),
   );
+  assertMinimumItems('communities', toStrapiLocale(locale), fromCms?.data.length ?? 0);
 
   if (fromCms && fromCms.data.length > 0) {
     return fromCms.data.map((item) => withGalleryFallback(transformCommunity(item, locale)));

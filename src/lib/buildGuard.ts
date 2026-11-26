@@ -1,15 +1,53 @@
 /**
- * Build-time data guard.
+ * Build-time data guards.
  *
- * Logs a prominent warning if a CMS data fetch returns an empty array,
- * alerting developers to potential Strapi connectivity or configuration
- * issues. Previously threw in PROD mode, but the Astro Cloudflare adapter
- * catches prerender exceptions and silently writes 0-byte HTML files —
- * the exact outcome the guard was meant to prevent. A warning is both
- * safer (no empty pages) and more visible in CI logs.
+ * `assertMinimumItems` fails a strict production build (see
+ * `src/lib/cms/mode.ts`) when a critical collection comes back below its
+ * floor, so `wrangler deploy` never publishes a site without listings or
+ * communities. Astro 7.4 stops the build when a prerendered page throws.
  *
+ * Floors, per locale that is built (default 1):
+ *   CMS_MIN_LISTINGS    - published listings
+ *   CMS_MIN_COMMUNITIES - communities
+ *
+ * `assertBuildData` only warns: use it for data that may legitimately be
+ * empty, such as featured listings.
+ */
+import { isStrictCmsBuild } from './cms/mode';
+
+export type CriticalCollection = 'listings' | 'communities';
+
+export const DEFAULT_MIN_ITEMS = 1;
+
+const FLOOR_ENV: Record<CriticalCollection, string> = {
+  listings: 'CMS_MIN_LISTINGS',
+  communities: 'CMS_MIN_COMMUNITIES',
+};
+
+function configuredFloor(kind: CriticalCollection): number {
+  // Literal accesses: Vite only inlines `import.meta.env.NAME` written out.
+  const raw = kind === 'listings' ? import.meta.env.CMS_MIN_LISTINGS : import.meta.env.CMS_MIN_COMMUNITIES;
+  if (raw === undefined || raw === '') return DEFAULT_MIN_ITEMS;
+  const floor = Number(raw);
+  if (!Number.isInteger(floor) || floor < 1) {
+    throw new Error(`[build-guard] ${FLOOR_ENV[kind]}="${raw}" must be a whole number of at least 1.`);
+  }
+  return floor;
+}
+
+export function assertMinimumItems(kind: CriticalCollection, locale: string, count: number): void {
+  if (!isStrictCmsBuild()) return;
+  const floor = configuredFloor(kind);
+  if (count >= floor) return;
+  throw new Error(
+    `[build-guard] ${kind} (${locale}): the CMS returned ${count}, expected at least ${floor} (${FLOOR_ENV[kind]}). ` +
+      `Refusing to build so the last good deploy stays live.`,
+  );
+}
+
+/**
  * Usage in page frontmatter:
- *   assertBuildData(allSites, '/sitios', locale);
+ *   assertBuildData(featuredListings, '/ (featured)', locale);
  */
 export function assertBuildData<T>(
   data: T[],

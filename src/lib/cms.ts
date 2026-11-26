@@ -40,11 +40,14 @@ import {
   cachedFetch,
   clearCmsCache,
   CmsError,
+  rethrowIfFatal,
   safe,
   strapiGet,
   strapiGetOne,
   toStrapiLocale,
 } from './cms/http';
+import { isStrictCmsBuild, useDevFallback } from './cms/mode';
+import { assertMinimumItems } from './buildGuard';
 
 export { clearCmsCache, CmsError, toStrapiLocale };
 
@@ -87,6 +90,7 @@ export async function getSiteSettingsDirect(): Promise<{
     const gs = await getGlobalSettings();
     if (gs) return gs as any;
   } catch (error) {
+    rethrowIfFatal(error);
     console.warn('[siteSettings] Failed to fetch from Strapi, using defaults:', error);
   }
   return {
@@ -384,11 +388,16 @@ export async function getSiteContents(keys: string[], locale: string = 'es-MX'):
       inParams[`filters[key][$in][${idx}]`] = key;
     });
 
-    const res = await strapiGet<SiteContentAttributes>('/site-contents', {
-      ...inParams,
-      'pagination[pageSize]': String(Math.max(keys.length * 2, 100)),
-      locale,
-    });
+    const res = await strapiGet<SiteContentAttributes>(
+      '/site-contents',
+      {
+        ...inParams,
+        'pagination[pageSize]': String(Math.max(keys.length * 2, 100)),
+        locale,
+      },
+      // Footer copy has a translated fallback; a missing type only warns.
+      { optional: true },
+    );
 
     // Index results by key for fast lookup
     const byKey = new Map<string, SiteContent>();
@@ -798,12 +807,8 @@ export type { StrapiItem, CategoryAttributes, ListingAttributes, SiteContentAttr
 import { getListingsFallback } from '../data/devFallback';
 
 // Dev fallback is enabled by default in dev mode, and disabled in production
-// builds. Override explicitly with STRAPI_USE_DEV_FALLBACK=true|false.
-const _envFallback = import.meta.env.STRAPI_USE_DEV_FALLBACK;
-const USE_DEV_FALLBACK =
-  _envFallback === undefined
-    ? import.meta.env.DEV
-    : _envFallback === 'true';
+// builds. Override explicitly with STRAPI_USE_DEV_FALLBACK=true|false
+// (see ./cms/mode.ts). Strict production builds fail on empty critical data.
 
 /**
  * Derive categories from a listings array. No API call is made - this
@@ -852,15 +857,21 @@ function dedupedListingsFetch(locale: string): Promise<Listing[]> {
 
   const promise = (async () => {
     const listings = await getListings(locale);
+    assertMinimumItems('listings', locale, listings.length);
 
     if (listings.length > 0) return listings;
 
-    if (!USE_DEV_FALLBACK) return [];
+    if (!useDevFallback()) return [];
     return getListingsFallback(locale);
   })();
 
   listingsInFlight.set(key, promise);
-  promise.finally(() => listingsInFlight.delete(key));
+  // Handles both outcomes: `.finally()` would spawn a second, unhandled
+  // rejection when a strict build rejects the fetch.
+  const clear = () => {
+    listingsInFlight.delete(key);
+  };
+  promise.then(clear, clear);
   return promise;
 }
 
@@ -889,24 +900,36 @@ export async function getListingSlugsWithFallback(locale: string = 'es-MX'): Pro
       .filter((s): s is string => typeof s === 'string' && s.length > 0);
   });
 
+  assertMinimumItems('listings', locale, fromCms?.length ?? 0);
   if (fromCms && fromCms.length > 0) return fromCms;
-  if (!USE_DEV_FALLBACK) return [];
+  if (!useDevFallback()) return [];
   return getListingsFallback(locale)
     .map((l) => l.slug)
     .filter((s): s is string => typeof s === 'string' && s.length > 0);
 }
 
+/**
+ * Detail pages only request slugs that the listing index returned, so in a
+ * strict build an empty answer means the CMS is inconsistent or broken: fail
+ * instead of publishing a "Listing not found" page.
+ */
 export async function getListingBySlugWithFallback(slug: string, locale: string = 'es-MX'): Promise<Listing | null> {
   const fromCms = await getListingBySlug(slug, locale);
   if (fromCms) return fromCms;
-  if (!USE_DEV_FALLBACK) return null;
+  if (isStrictCmsBuild()) {
+    throw new Error(
+      `[build-guard] listing "${slug}" (${locale}) is in the CMS listing index, but its detail request returned nothing. ` +
+        `Refusing to publish a "Listing not found" page.`,
+    );
+  }
+  if (!useDevFallback()) return null;
   return getListingsFallback(locale).find((l) => l.slug === slug) ?? null;
 }
 
 export async function getFeaturedListingsWithFallback(locale: string = 'es-MX', limit: number = 3): Promise<Listing[]> {
   const fromCms = await getFeaturedListings(locale, limit);
   if (fromCms.length > 0) return fromCms;
-  if (!USE_DEV_FALLBACK) return [];
+  if (!useDevFallback()) return [];
   return getListingsFallback(locale).filter((l) => l.isFeatured).slice(0, limit);
 }
 
