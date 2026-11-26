@@ -39,9 +39,10 @@ export default defineConfig({
     // In Astro 7 `astro dev` auto-backgrounds itself when there is no TTY
     // (CI / Playwright), so the CLI process exits immediately and Playwright
     // fails with "Process from config.webServer exited early". `astro preview`
-    // stays in the foreground and serves real content. Requires a prior
-    // `pnpm build` (the e2e CI job runs it; locally build once first).
-    command: 'pnpm preview',
+    // serves real content. Since Astro 7.4 it also backgrounds itself when an
+    // AI agent runs it; `--ignore-lock` keeps it in the foreground. Requires a
+    // prior `pnpm build` (the e2e CI job runs it; locally build once first).
+    command: 'pnpm preview --ignore-lock',
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
