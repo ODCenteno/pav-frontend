@@ -18,4 +18,10 @@ describe("offline page icon", () => {
     expect(iconRule).toMatch(/display:\s*flex/);
     expect(iconRule).toMatch(/justify-content:\s*center/);
   });
+
+  it("separates the retry icon from its label and hides it from screen readers", () => {
+    const actionsBtn = source.match(/\.offline-actions \.btn\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(actionsBtn).toMatch(/gap:\s*var\(--space-2xs\)/);
+    expect(source).toMatch(/id="retry-btn"[^>]*>\s*<svg[^>]*aria-hidden="true"/);
+  });
 });
