@@ -12,4 +12,10 @@ describe("offline page icon", () => {
     expect(iconRule).not.toMatch(/background-clip|text-fill-color|gradient/);
     expect(iconRule).toMatch(/color:\s*var\(--color-primary\)/);
   });
+
+  it("puts the icon on its own centered row above the heading", () => {
+    expect(iconRule).not.toMatch(/display:\s*inline-block/);
+    expect(iconRule).toMatch(/display:\s*flex/);
+    expect(iconRule).toMatch(/justify-content:\s*center/);
+  });
 });
