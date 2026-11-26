@@ -30,7 +30,8 @@
 
 .guide-fishing__media-inner {
     width: 100%;
-    min-height: 112px;
+    max-width: 160px;
+    aspect-ratio: 1 / 1;
     border-radius: var(--radius-lg);
     background: var(--color-coral);
     color: var(--color-white);
@@ -112,16 +113,13 @@
 }
 
 .guide-fishing__rule-bullet {
-    background: var(--gradient-sea-text);
-    -webkit-background-clip: text;
-            background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--color-primary);
     font-weight: 700;
     line-height: 1.6;
 }
 
 @media (min-width: 768px) {
     .guide-fishing__media-inner {
-        min-height: 144px;
+        max-width: 192px;
     }
 }

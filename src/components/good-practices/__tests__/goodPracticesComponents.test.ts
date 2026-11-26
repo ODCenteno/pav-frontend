@@ -140,10 +140,57 @@ describe("GuideFishingRefuge layout", () => {
     expect(css).not.toMatch(/grid-template-columns:\s*1fr\s+1\.4fr/);
   });
 
-  it("makes the media a full-width band instead of a square tile", () => {
+  it("keeps the media as a centered square tile above the text", () => {
     const inner = css.match(/\.guide-fishing__media-inner\s*\{([^}]*)\}/)?.[1] ?? "";
-    expect(inner).not.toMatch(/aspect-ratio/);
-    expect(inner).not.toMatch(/max-width/);
-    expect(inner).toMatch(/width:\s*100%/);
+    expect(inner).toMatch(/aspect-ratio:\s*1\s*\/\s*1/);
+    expect(inner).toMatch(/max-width:\s*\d+px/);
+    expect(css).toMatch(/\.guide-fishing__media\s*\{[^}]*justify-content:\s*center/);
+  });
+
+  it("uses a solid color for the rule bullets instead of gradient text", () => {
+    const bullet = css.match(/\.guide-fishing__rule-bullet\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(bullet).not.toMatch(/background-clip|text-fill-color/);
+    expect(bullet).toMatch(/color:\s*var\(--color-primary\)/);
+  });
+});
+
+describe("MapFigure spacing", () => {
+  const css = read(resolve(DIR, "mapFigure.css"));
+
+  it("keeps the standard section padding above the map image", () => {
+    expect(css).not.toMatch(/\.map-figure\s*\{[^}]*padding-top:\s*0/);
+  });
+});
+
+describe("GuideRecommendations cards", () => {
+  const css = read(resolve(DIR, "../guide/guideRecommendations.css"));
+  const rule = (selector: string) =>
+    css.match(new RegExp(`${selector.replace(/[.:]/g, (c) => "\\" + c)}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+  const item = rule(".guide-recommendations__item");
+
+  it("stacks the number above the text in a single column", () => {
+    expect(item).not.toMatch(/grid-template-columns:\s*auto\s+1fr/);
+    expect(item).toMatch(/grid-template-columns:\s*1fr/);
+  });
+
+  it("uses a flat background that differs from the section", () => {
+    expect(item).toMatch(/background:\s*var\(--color-white\)/);
+    expect(item).not.toMatch(/gradient|backdrop-filter/);
+    expect(rule(".guide-recommendations")).toMatch(/gradient-sea-glass-warm/);
+  });
+
+  it("does not lift on hover, since the cards are not interactive", () => {
+    expect(css).not.toMatch(/\.guide-recommendations__item:hover/);
+  });
+
+  it("uses a solid color for the number instead of gradient text", () => {
+    const num = rule(".guide-recommendations__num");
+    expect(num).not.toMatch(/background-clip|text-fill-color/);
+    expect(num).toMatch(/color:\s*var\(--color-primary\)/);
+  });
+
+  it("caps the grid at two columns so ten cards form even rows", () => {
+    expect(css).not.toMatch(/repeat\(3,\s*1fr\)/);
+    expect(css).toMatch(/repeat\(2,\s*1fr\)/);
   });
 });

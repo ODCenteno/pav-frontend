@@ -1,7 +1,3 @@
-.map-figure {
-  padding-top: 0;
-}
-
 .map-figure .container {
   display: flex;
   flex-direction: column;
