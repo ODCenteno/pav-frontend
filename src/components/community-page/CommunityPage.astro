@@ -2,8 +2,6 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ListingCarousel from "@/components/main/categories/ListingCarousel.astro";
 import GuideHistory from "@/components/guide/GuideHistory.astro";
-import QuickFacts from "@/components/main/quickFacts/QuickFacts.astro";
-import { homeQuickFacts } from "@/components/main/quickFacts/homeQuickFacts";
 import CtaSection from "@/components/main/CTA/CtaSection.astro";
 import { favoritesAction, type CtaAction } from "@/components/main/CTA/ctaActions";
 import CommunityGallery from "@/components/gallery/CommunityGallery";
@@ -21,7 +19,6 @@ import {
   historyProps,
   listingsForCommunity,
   otherCommunity,
-  sectionHeader,
 } from "./communityPage";
 
 interface Props {
@@ -40,7 +37,6 @@ const { name } = community;
 
 const listings = listingsForCommunity(allListings, community.slug);
 const history = historyProps(community, t("communityDetail.historyTitle"));
-const quickFactsHeader = sectionHeader(community.quickFactsHeader, t("communityDetail.quickFactsTitle"));
 
 const other = otherCommunity(communities, community.slug);
 const finalCta = finalCtaFor(
@@ -110,10 +106,6 @@ const galleryLabels = {
       caption={community.touristMapCaption}
       locale={locale}
     />
-
-    {community.quickFacts.length > 0 && (
-      <QuickFacts header={quickFactsHeader} items={homeQuickFacts(community.quickFacts)} theme={community} />
-    )}
 
     <CommunityGallery client:visible photos={community.gallery} imageSources={community.imageSources} communityName={name} labels={galleryLabels} />
 

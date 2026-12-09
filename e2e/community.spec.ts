@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 
 // Community pages (brief C3 · F4): /comunidades/{slug} and /en/comunidades/{slug}.
 // Sections without data (listings before the migration links them, history,
-// quick facts, gallery) are skipped by the page, so they are optional here;
-// when present they must sit in their slot.
+// gallery) are skipped by the page, so they are optional here; when present
+// they must sit in their slot. Quick facts are home-only.
 
 const PAGES = [
   {
@@ -43,7 +43,6 @@ const SECTIONS = [
   { name: 'history', selector: '.guide-history', required: false },
   { name: 'directions', selector: '.community-directions', required: true },
   { name: 'tourist map', selector: '.community-tourist-map', required: true },
-  { name: 'quick facts', selector: '.quick-facts', required: false },
   { name: 'gallery', selector: '.community-gallery', required: false },
   { name: 'final CTA', selector: 'section:has([data-key="final_cta_title"])', required: true },
 ];
@@ -76,6 +75,7 @@ for (const community of PAGES) {
       const inOrder = [...present].sort((a, b) => a.at - b.at).map((s) => s.name);
       expect(inOrder).toEqual(present.map((s) => s.name));
       await expect(page.locator('.highlights')).toHaveCount(0);
+      await expect(page.locator('.quick-facts')).toHaveCount(0);
     });
 
     test('titles the page with the community name and its badge', async ({ page }) => {

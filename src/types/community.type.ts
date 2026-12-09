@@ -1,6 +1,6 @@
 import type { Location, SocialLink } from './common.type';
 import type { ResponsiveImageMap } from '../utils/responsiveImage';
-import type { CtaData, HighlightCard, QuickFact, SectionHeader } from './homepage.type';
+import type { CtaData, HighlightCard, SectionHeader } from './homepage.type';
 
 export type StoryTheme = 'origin' | 'craft' | 'legacy' | 'sustainability' | 'community';
 
@@ -49,8 +49,6 @@ export interface Community extends CommunityRef {
   /** Rendered as "Experiencias destacadas". */
   highlightsHeader?: SectionHeader;
   highlights: HighlightCard[];
-  quickFactsHeader?: SectionHeader;
-  quickFacts: QuickFact[];
   /** Photos only. */
   gallery: string[];
   /** Links to the other community. */

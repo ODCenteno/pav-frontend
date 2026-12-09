@@ -2,25 +2,20 @@
 /**
  * "Lo esencial de un vistazo" fact cards.
  *
- * Renders every item it receives. An optional community `theme` recolors the
- * accent card and the values (agent C reuses it on community pages); without
- * it the site palette applies.
+ * Renders every item it receives, in the site palette. Home page only.
  */
 import "./quickFacts.css";
 import type { SectionHeader, QuickFact } from "@/types/homepage.type";
-import type { CommunityRef } from "@/types/community.type";
-import { communityStyle } from "@/utils/communityTheme";
 
 interface Props {
   header: SectionHeader;
   items: QuickFact[];
-  theme?: CommunityRef | null;
 }
 
-const { header, items, theme } = Astro.props;
+const { header, items } = Astro.props;
 ---
 
-<section class="quick-facts section-padding" style={theme ? communityStyle(theme) : undefined}>
+<section class="quick-facts section-padding">
   <div class="container">
     <div class="section-header">
       <h2 class="quick-facts__title">{header.title}</h2>

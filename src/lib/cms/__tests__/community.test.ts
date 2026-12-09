@@ -105,13 +105,13 @@ describe("getCommunities", () => {
       "touristMapImage",
       "highlightsHeader",
       "highlights.image",
-      "quickFactsHeader",
-      "quickFacts",
       "gallery",
       "finalCta",
     ]) {
       expect(query).toContain(`=${field}`);
     }
+    // Quick facts are no longer rendered on community pages.
+    expect(query).not.toMatch(/=quickFacts/);
   });
 
   it("returns fixture-derived communities for both slugs when the CMS list is empty", async () => {

@@ -29,10 +29,8 @@ const COMMUNITY_POPULATE: Record<string, string> = {
   'populate[5]': 'touristMapImage',
   'populate[6]': 'highlightsHeader',
   'populate[7]': 'highlights.image',
-  'populate[8]': 'quickFactsHeader',
-  'populate[9]': 'quickFacts',
-  'populate[10]': 'gallery',
-  'populate[11]': 'finalCta',
+  'populate[8]': 'gallery',
+  'populate[9]': 'finalCta',
 };
 
 /**

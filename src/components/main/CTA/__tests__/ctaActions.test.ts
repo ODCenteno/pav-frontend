@@ -19,7 +19,6 @@ function community(overrides: Partial<Community>): Community {
     order: 1,
     historyMilestones: [],
     highlights: [],
-    quickFacts: [],
     gallery: [],
     ...overrides,
   };

@@ -240,7 +240,6 @@
     "listingsTitle": "Qué hacer en {{name}}",
     "historyTitle": "Historia",
     "highlightsTitle": "Experiencias destacadas",
-    "quickFactsTitle": "Lo esencial de un vistazo",
     "cta": {
       "title": "Conoce {{name}}",
       "button": "Visitar {{name}}"

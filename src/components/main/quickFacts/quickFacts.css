@@ -70,7 +70,7 @@
 
 .quick-facts__card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--community-color, var(--color-primary)) 15%, transparent);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 
 .quick-facts__card > * {
@@ -79,9 +79,8 @@
 }
 
 /* Accent variants — solid colors override the frosted glass for visual emphasis */
-/* With a community theme, the accent uses its textColor (white text needs 4.5:1). */
 .fact-accent-1 {
-    background-color: var(--community-color-text, var(--color-coral));
+    background-color: var(--color-coral);
     background-image: none;
     color: var(--white);
     border: none;
@@ -109,7 +108,7 @@
 
 .quick-facts__card-value {
     font-size: var(--text-2xl);
-    color: var(--community-color-text, var(--color-primary));
+    color: var(--color-primary);
     font-weight: 700;
     margin-bottom: var(--space-xs);
     line-height: 1.2;

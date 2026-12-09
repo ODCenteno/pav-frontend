@@ -63,8 +63,6 @@ describe("transformCommunity", () => {
         touristMapCaption: "Caption",
         highlightsHeader: { title: "Destacados", subtitle: "Sub" },
         highlights: [{ title: "H1", description: "D1", image: { url: "/uploads/h1.jpg" }, link: "/sitios" }],
-        quickFactsHeader: { title: "Datos", subtitle: "Sub" },
-        quickFacts: [{ title: "T", value: "V", description: "D" }],
         gallery: { data: [{ id: 1, attributes: { url: "/uploads/g1.jpg" } }] },
         finalCta: { title: "CTA", description: "Desc", buttonLabel: "Go", buttonLink: "/go" },
       }),
@@ -92,8 +90,9 @@ describe("transformCommunity", () => {
     expect(out.highlights).toEqual([
       { title: "H1", description: "D1", image: "http://localhost:1337/uploads/h1.jpg", alt: "", link: "/sitios" },
     ]);
-    expect(out.quickFactsHeader).toEqual({ title: "Datos", subtitle: "Sub" });
-    expect(out.quickFacts).toEqual([{ title: "T", value: "V", description: "D" }]);
+    // Quick facts are not part of the community view model anymore.
+    expect(out).not.toHaveProperty("quickFactsHeader");
+    expect(out).not.toHaveProperty("quickFacts");
     expect(out.gallery).toEqual(["http://localhost:1337/uploads/g1.jpg"]);
     expect(out.finalCta).toEqual({ title: "CTA", description: "Desc", buttonLabel: "Go", buttonLink: "/go" });
   });
@@ -164,14 +163,12 @@ describe("transformCommunity", () => {
       const out = transformCommunity(communityItem({}), "es-MX");
       expect(out.historyMilestones).toEqual([]);
       expect(out.highlights).toEqual([]);
-      expect(out.quickFacts).toEqual([]);
       expect(out.gallery).toEqual([]);
       expect(out.historyHeader).toBeUndefined();
       expect(out.historyText).toBeUndefined();
       expect(out.touristMapImage).toBeUndefined();
       expect(out.touristMapCaption).toBeUndefined();
       expect(out.highlightsHeader).toBeUndefined();
-      expect(out.quickFactsHeader).toBeUndefined();
       expect(out.description).toBeUndefined();
       expect(out.googleMapsUrl).toBeUndefined();
       expect(out.finalCta).toBeUndefined();

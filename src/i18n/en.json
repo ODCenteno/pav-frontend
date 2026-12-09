@@ -240,7 +240,6 @@
     "listingsTitle": "Things to do in {{name}}",
     "historyTitle": "History",
     "highlightsTitle": "Featured experiences",
-    "quickFactsTitle": "The essentials at a glance",
     "cta": {
       "title": "Discover {{name}}",
       "button": "Visit {{name}}"

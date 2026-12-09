@@ -1095,8 +1095,6 @@ export interface CommunityAttributes {
   touristMapCaption?: string | { 'es-MX': string; en: string };
   highlightsHeader?: SectionHeaderAttributes;
   highlights?: HighlightCardAttributes[];
-  quickFactsHeader?: SectionHeaderAttributes;
-  quickFacts?: QuickFactAttributes[];
   gallery?: StrapiMediaArray;
   finalCta?: CtaSectionAttributes;
 }
@@ -1175,12 +1173,6 @@ export function transformCommunity(
       image: mediaUrl(h.image),
       alt: getAltFromMedia(h.image),
       link: h.link || undefined,
-    })),
-    quickFactsHeader: toSectionHeader(a.quickFactsHeader, locale, l),
-    quickFacts: (a.quickFacts || []).map((q) => ({
-      title: localized(q.title, locale)[l],
-      value: localized(q.value, locale)[l],
-      description: localized(q.description, locale)[l],
     })),
     gallery: mediaUrls(a.gallery),
     finalCta: a.finalCta

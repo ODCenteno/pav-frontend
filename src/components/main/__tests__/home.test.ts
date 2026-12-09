@@ -97,10 +97,10 @@ describe("F2 QuickFacts", () => {
     expect(qf).toMatch(/items\.map/);
   });
 
-  it("accepts an optional community theme", () => {
-    expect(qf).toMatch(/theme\?:\s*CommunityRef\s*\|\s*null/);
-    expect(qf).toMatch(/theme \? communityStyle\(theme\) : undefined/);
-    expect(css).toMatch(/var\(--community-color-text,/);
+  it("is home-only: no community theme hook", () => {
+    expect(qf).not.toMatch(/theme/);
+    expect(qf).not.toMatch(/communityStyle/);
+    expect(css).not.toMatch(/--community-color/);
   });
 });
 

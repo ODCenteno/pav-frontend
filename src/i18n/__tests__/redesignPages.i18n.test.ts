@@ -47,7 +47,6 @@ const KEYS = [
   "communityDetail.listingsTitle",
   "communityDetail.historyTitle",
   "communityDetail.highlightsTitle",
-  "communityDetail.quickFactsTitle",
   "communityDetail.cta.title",
   "communityDetail.cta.button",
   "favoritesPage.seo.siteTitle",
@@ -65,6 +64,12 @@ const KEYS = [
 ];
 
 describe("redesign page namespaces (agent C) i18n parity", () => {
+  it("drops the community quick facts title (the section is home-only)", () => {
+    for (const dict of [es, en]) {
+      expect(get(dict as JsonObject, "communityDetail.quickFactsTitle")).toBeUndefined();
+    }
+  });
+
   for (const key of KEYS) {
     it(`${key} is a non-empty string in es.json and en.json`, () => {
       for (const dict of [es, en]) {
