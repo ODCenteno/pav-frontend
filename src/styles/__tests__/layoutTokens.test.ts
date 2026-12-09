@@ -33,3 +33,11 @@ describe("shared section spacing", () => {
     expect(rule(".section-padding")).toMatch(/padding:\s*var\(--section-space\) 0/);
   });
 });
+
+describe("buttons", () => {
+  it("separates an icon from its label with a spacing token on every .btn", () => {
+    const btn = rule(".btn");
+    expect(btn).toMatch(/display:\s*inline-flex/);
+    expect(btn).toMatch(/gap:\s*var\(--space-2xs\)/);
+  });
+});

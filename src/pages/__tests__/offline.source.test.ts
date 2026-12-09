@@ -20,8 +20,9 @@ describe("offline page icon", () => {
   });
 
   it("separates the retry icon from its label and hides it from screen readers", () => {
+    // The gap comes from the global .btn rule; no local duplicate.
     const actionsBtn = source.match(/\.offline-actions \.btn\s*\{([^}]*)\}/)?.[1] ?? "";
-    expect(actionsBtn).toMatch(/gap:\s*var\(--space-2xs\)/);
+    expect(actionsBtn).not.toMatch(/gap:/);
     expect(source).toMatch(/id="retry-btn"[^>]*>\s*<svg[^>]*aria-hidden="true"/);
   });
 });

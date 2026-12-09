@@ -192,6 +192,7 @@ p {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-2xs); /* icon + label */
     padding: 0.75rem 1.5rem;
     border-radius: var(--radius-full);
     font-weight: 500;
