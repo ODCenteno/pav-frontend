@@ -49,8 +49,11 @@ describe("design rules", () => {
     const offenders = FILES.flatMap(({ path, source }) =>
       rules(source)
         .filter(({ selector }) => /::(before|after)$/.test(selector))
-        .filter(({ body }) => /left:\s*0;/.test(body) && /right:\s*0;/.test(body) && /height:\s*[1-6]px/.test(body))
-        .filter(({ body }) => /gradient-sea-accent/.test(body))
+        .filter(({ body }) => {
+          const fullWidth = (/left:\s*0;/.test(body) && /right:\s*0;/.test(body)) || /inset:\s*0 0 auto/.test(body);
+          return fullWidth && /height:\s*[1-8]px/.test(body);
+        })
+        .filter(({ body }) => /gradient/.test(body))
         .map(({ selector }) => `${path}: ${selector}`),
     );
     expect(offenders).toEqual([]);

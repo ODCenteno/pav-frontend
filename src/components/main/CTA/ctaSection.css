@@ -8,26 +8,15 @@
 }
 
 .cta-panel {
-    --split-a: #0ca58c;
-    --split-b: #ec6e0b;
-
     position: relative;
     display: grid;
     gap: var(--space-lg);
-    padding: calc(var(--space-lg) + 6px) var(--space-md) var(--space-md);
+    padding: var(--space-lg) var(--space-md) var(--space-md);
     border-radius: 1.75rem;
+    border: 1px solid var(--border-color);
     background: var(--white);
     box-shadow: 0 24px 48px -32px rgba(26, 26, 26, 0.35), 0 2px 6px rgba(26, 26, 26, 0.04);
     overflow: hidden;
-}
-
-/* The two community colors side by side, like the home hero split. */
-.cta-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 6px;
-    background: linear-gradient(90deg, var(--split-a) 0 50%, var(--split-b) 50% 100%);
 }
 
 .cta-panel__copy {
@@ -168,7 +157,7 @@
         grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 1fr);
         align-items: center;
         gap: var(--space-xl);
-        padding: calc(var(--space-2xl) + 6px) var(--space-2xl) var(--space-2xl);
+        padding: var(--space-2xl);
     }
 
     /* Three stacked actions: give the list a little more room so the copy
