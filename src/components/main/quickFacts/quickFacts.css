@@ -127,8 +127,9 @@
         grid-auto-rows: minmax(220px, auto);
     }
 
-    /* The lead fact spans two columns so five facts fill two rows. */
-    .fact-accent-1 {
+    /* The lead fact spans two columns only when that fills whole rows
+       (5, 8, ... facts); six facts already make two full rows. */
+    .fact-accent-1:nth-last-child(3n + 2) {
         grid-column: span 2;
     }
 

@@ -95,6 +95,14 @@ describe("F2 QuickFacts", () => {
 
   it("renders every item it receives", () => {
     expect(qf).toMatch(/items\.map/);
+    expect(qf).not.toMatch(/\.slice\(/);
+  });
+
+  it("widens the lead card only when that completes the three-column rows", () => {
+    // n facts + one extra cell for the wide lead card fill full rows only when
+    // n % 3 === 2 (5, 8, ...); with 6 facts every card stays single width.
+    expect(css).toMatch(/\.fact-accent-1:nth-last-child\(3n \+ 2\)\s*\{\s*grid-column: span 2;/);
+    expect(css).not.toMatch(/\.fact-accent-1\s*\{\s*grid-column: span 2;/);
   });
 
   it("is home-only: no community theme hook", () => {
@@ -217,8 +225,9 @@ describe.each(["pages/index.astro", "pages/en/index.astro"])("F2 %s", (page) => 
     expect(source).not.toMatch(/finalCta\.buttonLabel|finalCta\.buttonLink/);
   });
 
-  it("drops the QuickFacts images", () => {
-    expect(source).toMatch(/<QuickFacts header=\{homepage\.quickFacts\.header\} items=\{homepageFacts\} \/>/);
+  it("renders every CMS quick fact, without images", () => {
+    expect(source).toMatch(/<QuickFacts header=\{homepage\.quickFacts\.header\} items=\{homepage\.quickFacts\.items\} \/>/);
+    expect(source).not.toMatch(/homeQuickFacts|\.slice\(/);
   });
 });
 

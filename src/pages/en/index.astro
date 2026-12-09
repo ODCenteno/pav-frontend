@@ -12,7 +12,6 @@ import { useTranslations } from "@/i18n/utils";
 import { navigation } from "@/utils/navigation";
 import { getHomepageWithFallback } from "@/lib/cms";
 import { getCommunities } from "@/lib/cms/community";
-import { homeQuickFacts } from "@/components/main/quickFacts/homeQuickFacts";
 
 const locale = Astro.currentLocale || "en";
 const t = useTranslations(locale);
@@ -20,14 +19,12 @@ const [homepage, communities] = await Promise.all([
   getHomepageWithFallback(locale),
   getCommunities(locale),
 ]);
-
-const homepageFacts = homeQuickFacts(homepage.quickFacts.items);
 ---
 
 <BaseLayout siteTitle={t("page.index.siteTitle")} ogTitle={t("page.index.ogTitle")} siteDescription={t("page.index.siteDescription")} ogDescription={t("page.index.ogDescription")}>
   <Hero slot="Hero" data={homepage.hero} communities={communities} />
   <PopupManager slot="categories" />
-  <QuickFacts header={homepage.quickFacts.header} items={homepageFacts} />
+  <QuickFacts header={homepage.quickFacts.header} items={homepage.quickFacts.items} />
   <MapSection data={homepage.mapSection} communities={communities} regionMapImage={homepage.regionMapImage} regionMapImageAlt={homepage.regionMapImageAlt} locale={locale} />
   <CtaSection
     title={homepage.finalCta.title}
