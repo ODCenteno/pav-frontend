@@ -41,6 +41,7 @@ import {
   rethrowIfFatal,
   safe,
   strapiGet,
+  strapiGetAll,
   strapiGetOne,
   toStrapiLocale,
 } from './cms/http';
@@ -162,12 +163,11 @@ export const LISTING_SLIM_POPULATE: Record<string, string> = {
 export async function getCategories(locale: string = 'es-MX'): Promise<Category[]> {
   return (
     (await safe(async () => {
-      const res = await strapiGet<CategoryAttributes>('/categories', {
+      const items = await strapiGetAll<CategoryAttributes>('/categories', {
         sort: 'order:asc',
-        'pagination[pageSize]': '100',
         locale,
       });
-      return res.data.map(transformCategory);
+      return items.map(transformCategory);
     })) ?? []
   );
 }
@@ -177,14 +177,13 @@ export async function getCategories(locale: string = 'es-MX'): Promise<Category[
 export async function getListings(locale: string = 'es-MX'): Promise<Listing[]> {
   return (
     (await safe(async () => {
-      const res = await strapiGet<ListingAttributes>('/listings', {
+      const items = await strapiGetAll<ListingAttributes>('/listings', {
         'filters[publishedAt][$notNull]': 'true',
         ...LISTING_SLIM_POPULATE,
         sort: 'order:asc',
-        'pagination[pageSize]': '100',
         locale,
       });
-      return res.data.map((item) => transformListing(item, locale));
+      return items.map((item) => transformListing(item, locale));
     })) ?? []
   );
 }
@@ -226,17 +225,16 @@ export async function getListingBySlug(slug: string, locale: string = 'es-MX'): 
 export async function getListingsByCategorySlug(categorySlug: string, locale: string = 'es-MX'): Promise<Listing[]> {
   return (
     (await safe(async () => {
-      const res = await strapiGet<ListingAttributes>('/listings', {
+      const items = await strapiGetAll<ListingAttributes>('/listings', {
         'filters[category][slug][$eq]': categorySlug,
         'filters[publishedAt][$notNull]': 'true',
         'populate[0]': 'category',
         'populate[1]': 'mainImage',
         'populate[2]': 'location',
         sort: 'order:asc',
-        'pagination[pageSize]': '100',
         locale,
       });
-      return res.data.map((item) => transformListing(item, locale));
+      return items.map((item) => transformListing(item, locale));
     })) ?? []
   );
 }
@@ -725,21 +723,20 @@ export async function getListingsWithFallback(locale: string = 'es-MX'): Promise
 
 /**
  * Lightweight slug-only fetcher for `getStaticPaths`. Returns the list of
- * published listing slugs for the given locale — a single slim CMS call
- * (no populates) regardless of how many listings exist. Detail pages then
+ * published listing slugs for the given locale — slim CMS calls (no
+ * populates), one per page of listings. Detail pages then
  * call `getListingBySlugWithFallback(slug, locale)` per route for the full
  * view-model with all relations populated.
  */
 export async function getListingSlugsWithFallback(locale: string = 'es-MX'): Promise<string[]> {
   const fromCms = await safe(async () => {
-    const res = await strapiGet<ListingAttributes>('/listings', {
+    const items = await strapiGetAll<ListingAttributes>('/listings', {
       'filters[publishedAt][$notNull]': 'true',
       sort: 'order:asc',
-      'pagination[pageSize]': '100',
       locale,
       fields: 'slug',
     });
-    return res.data
+    return items
       .map((item) => unwrap(item).slug)
       .filter((s): s is string => typeof s === 'string' && s.length > 0);
   });

@@ -288,6 +288,36 @@ export async function strapiGet<T>(
   });
 }
 
+/** Strapi's default REST `maxLimit`: a larger pageSize is silently capped. */
+export const STRAPI_PAGE_SIZE = 100;
+
+/**
+ * Every item of a collection, page by page. A single `pageSize=100` request
+ * silently truncates a collection that outgrows it (Strapi caps pageSize at
+ * its `maxLimit`), so list fetchers walk `meta.pagination.pageCount`.
+ * Pages are requested one after another to stay gentle on the CMS; each one
+ * goes through `strapiGet`, so strict-build failures still surface.
+ */
+export async function strapiGetAll<T>(
+  path: string,
+  params: Params = {},
+  options: CmsRequestOptions = {},
+): Promise<StrapiItem<T>[]> {
+  const pageParams = (page: number): Params => ({
+    ...params,
+    'pagination[page]': String(page),
+    'pagination[pageSize]': String(STRAPI_PAGE_SIZE),
+  });
+  const first = await strapiGet<T>(path, pageParams(1), options);
+  const items = [...first.data];
+  const pageCount = first.meta?.pagination?.pageCount ?? 1;
+  for (let page = 2; page <= pageCount; page++) {
+    const next = await strapiGet<T>(path, pageParams(page), options);
+    items.push(...next.data);
+  }
+  return items;
+}
+
 export async function strapiGetOne<T>(
   path: string,
   params?: Params,
