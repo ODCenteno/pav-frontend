@@ -57,7 +57,13 @@ describe("localeTargetPath", () => {
     expect(localeTargetPath("/comunidades/rancho-san-cosme/", "en")).toBe("/en/");
   });
 
-  it.each(["/legal/privacy-notice", "/legal/privacy-notice/", "/offline", "/offline/"])(
+  it("keeps the same legal page across languages", () => {
+    expect(localeTargetPath("/legal/privacy-notice/", "en")).toBe("/en/legal/privacy-notice/");
+    expect(localeTargetPath("/legal/privacy-notice", "en")).toBe("/en/legal/privacy-notice/");
+    expect(localeTargetPath("/en/legal/privacy-notice/", "es")).toBe("/legal/privacy-notice/");
+  });
+
+  it.each(["/offline", "/offline/"])(
     "sends the ES-only route %s to the EN home",
     (path) => {
       expect(localeTargetPath(path, "en")).toBe("/en/");
@@ -65,7 +71,6 @@ describe("localeTargetPath", () => {
   );
 
   it("keeps ES-only routes when the target is Spanish", () => {
-    expect(localeTargetPath("/legal/privacy-notice/", "es")).toBe("/legal/privacy-notice/");
     expect(localeTargetPath("/offline/", "es")).toBe("/offline/");
   });
 

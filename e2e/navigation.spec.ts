@@ -203,7 +203,14 @@ test.describe('Language Switching', () => {
     await expect(page).toHaveURL(/\/en\/comunidades\/rancho-san-cosme\/$/);
   });
 
-  for (const path of ['/legal/privacy-notice/', '/offline/']) {
+  test('keeps the privacy notice page', async ({ page }) => {
+    await page.goto('/legal/privacy-notice/');
+    await switchLanguage(page, 'en');
+    await expect(page).toHaveURL(/\/en\/legal\/privacy-notice\/$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  for (const path of ['/offline/']) {
     test(`sends the Spanish-only page ${path} to the English home`, async ({ page }) => {
       await page.goto(path);
       await switchLanguage(page, 'en');

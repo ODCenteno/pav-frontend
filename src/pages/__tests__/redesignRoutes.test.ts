@@ -43,3 +43,16 @@ describe("sitios routes", () => {
     });
   }
 });
+
+describe("legal routes", () => {
+  // The footer links every locale to its own privacy notice
+  // (navigation.legal("privacy-notice", locale)), so each locale needs the page.
+  for (const route of ["legal/privacy-notice.astro", "en/legal/privacy-notice.astro"]) {
+    it(`${route} prerenders the shared privacy notice page`, () => {
+      expect(existsSync(resolve(PAGES, route))).toBe(true);
+      const source = read(route);
+      expect(source).toMatch(/export const prerender = true/);
+      expect(source).toMatch(/<LegalPage slug="privacy-notice" locale=\{locale\} \/>/);
+    });
+  }
+});

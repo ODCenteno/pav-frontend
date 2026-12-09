@@ -1,0 +1,10 @@
+---
+export const prerender = true;
+
+import LegalPage from "@/components/legal/LegalPage.astro";
+import { toStrapiLocale } from "@/lib/cms";
+
+const locale = toStrapiLocale(Astro.currentLocale || "en");
+---
+
+<LegalPage slug="privacy-notice" locale={locale} />

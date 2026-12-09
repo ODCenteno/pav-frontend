@@ -27,8 +27,8 @@ const LANGUAGES: readonly { locale: SiteLocale; label: string }[] = [
   { locale: "en", label: "English" },
 ];
 
-const BILINGUAL_PAGES = new Set(["sitios", "buenas-practicas", "favoritos"]);
-const SPANISH_ONLY_PAGE = /^(legal\/[^/]+|offline)$/;
+const BILINGUAL_PAGES = new Set(["sitios", "buenas-practicas", "favoritos", "legal/privacy-notice"]);
+const SPANISH_ONLY_PAGE = /^offline$/;
 const LISTING_PAGE = /^sitios\/([^/]+)$/;
 const COMMUNITY_PAGE = /^comunidades\/([^/]+)$/;
 
