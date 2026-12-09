@@ -25,18 +25,6 @@
     font-size: var(--text-2xl);
     margin-bottom: var(--space-2xs);
     position: relative;
-    padding-left: var(--space-md);
-}
-
-.guide-history__title::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.15em;
-    width: 4px;
-    height: 0.7em;
-    background: var(--gradient-sea-bar);
-    border-radius: 2px;
 }
 
 .guide-history__lead {
@@ -105,10 +93,7 @@
     display: none;
     font-size: var(--text-sm);
     font-weight: 700;
-    background: var(--gradient-sea-text);
-    -webkit-background-clip: text;
-            background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--color-primary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: var(--space-2xs);

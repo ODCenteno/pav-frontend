@@ -171,10 +171,6 @@
     font-family: var(--font-heading);
     font-size: var(--text-lg);
     margin-bottom: var(--space-2xs);
-    background: var(--gradient-sea-text);
-    -webkit-background-clip: text;
-            background-clip: text;
-    -webkit-text-fill-color: transparent;
     color: var(--color-on-surface);
     text-overflow: ellipsis;
     display: -webkit-box;

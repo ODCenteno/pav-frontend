@@ -27,25 +27,12 @@
 
 .site-tips__title {
     position: relative;
-    padding-left: var(--space-md);
     margin-bottom: var(--space-md);
     font-size: var(--text-3xl);
     font-weight: 800;
     color: var(--color-on-surface);
     letter-spacing: -0.01em;
     line-height: 1.2;
-}
-
-.site-tips__title::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 4px;
-    height: 80%;
-    background: var(--gradient-sea-bar);
-    border-radius: 2px;
 }
 
 .site-tips__grid {
@@ -80,17 +67,6 @@
     -webkit-mask-composite: xor;
             mask-composite: exclude;
     pointer-events: none;
-}
-
-.site-tips__item::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: var(--gradient-sea-accent);
-    opacity: 0.85;
 }
 
 .site-tips__label {

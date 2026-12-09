@@ -1,10 +1,6 @@
 .site-gallery__title {
     font-size: var(--text-2xl);
     margin-bottom: var(--space-md);
-    background: var(--gradient-sea-text);
-    -webkit-background-clip: text;
-            background-clip: text;
-    -webkit-text-fill-color: transparent;
     color: var(--color-on-surface);
 }
 

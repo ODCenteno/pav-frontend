@@ -20,19 +20,6 @@
     font-size: var(--text-2xl);
     margin-bottom: var(--space-lg);
     position: relative;
-    padding-left: var(--space-md);
-}
-
-.product-list__title::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 4px;
-    height: 80%;
-    background: var(--gradient-sea-bar);
-    border-radius: 2px;
 }
 
 .product-list__grid {
@@ -69,16 +56,6 @@
     pointer-events: none;
 }
 
-.product-list__card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--gradient-sea-accent);
-    opacity: 0.85;
-}
 
 .product-list__name {
     font-size: var(--text-base);

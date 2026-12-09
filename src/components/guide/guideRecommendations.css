@@ -25,18 +25,6 @@
     font-size: var(--text-2xl);
     margin: 0;
     position: relative;
-    padding-left: var(--space-md);
-}
-
-.guide-recommendations__title::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.15em;
-    width: 4px;
-    height: 0.7em;
-    background: var(--gradient-sea-bar);
-    border-radius: 2px;
 }
 
 .guide-recommendations__grid {

@@ -60,18 +60,6 @@ const metaDescription = stripMarkdown(rawContent).slice(0, 160);
     font-size: var(--text-2xl);
     margin-bottom: 0;
     position: relative;
-    padding-left: var(--space-md);
-  }
-
-  .legal-header h1::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.15em;
-    width: 4px;
-    height: 0.7em;
-    background: var(--gradient-sea-bar);
-    border-radius: 2px;
   }
 
   .legal-content {
@@ -109,18 +97,6 @@ const metaDescription = stripMarkdown(rawContent).slice(0, 160);
     margin-bottom: var(--space-sm);
     color: var(--color-on-surface);
     position: relative;
-    padding-left: var(--space-sm);
-  }
-
-  .legal-content :global(h2)::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.15em;
-    width: 3px;
-    height: 0.7em;
-    background: var(--gradient-sea-bar);
-    border-radius: 2px;
   }
 
   .legal-content :global(h3) {

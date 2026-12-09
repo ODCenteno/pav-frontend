@@ -11,10 +11,6 @@
 .site-summary__subtitle {
     font-size: var(--text-2xl);
     margin-bottom: var(--space-md);
-    background: var(--gradient-sea-text);
-    -webkit-background-clip: text;
-            background-clip: text;
-    -webkit-text-fill-color: transparent;
     color: var(--color-on-surface);
 }
 
@@ -67,16 +63,6 @@
     pointer-events: none;
 }
 
-.quick-actions-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: var(--gradient-sea-accent);
-    opacity: 0.85;
-}
 
 .quick-actions-card > * {
     position: relative;

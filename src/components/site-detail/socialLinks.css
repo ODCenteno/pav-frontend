@@ -14,10 +14,6 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-weight: 700;
-    background: var(--gradient-sea-text);
-    -webkit-background-clip: text;
-            background-clip: text;
-    -webkit-text-fill-color: transparent;
     color: var(--color-on-surface-variant);
 }
 
