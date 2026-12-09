@@ -45,7 +45,6 @@ describe("LISTING populate constants", () => {
       "populate[members][populate][1]",
       "populate[members][populate][2]",
       "populate[stories][populate][0]",
-      "populate[stories][populate][1]",
       "populate[products]",
     ];
     for (const key of expected) {

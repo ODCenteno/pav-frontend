@@ -30,9 +30,6 @@ import {
   getListingBySlug,
   getListingsByCategorySlug,
   getFeaturedListings,
-  getCommunityMembers,
-  getFeaturedCommunityMembers,
-  getCommunityMemberBySlug,
   getSiteContent,
   getSiteContents,
   getLegalPage,
@@ -114,7 +111,6 @@ describe("populate constants (static guard)", () => {
       "populate[members][populate][1]": "gallery",
       "populate[members][populate][2]": "contact",
       "populate[stories][populate][0]": "image",
-      "populate[stories][populate][1]": "gallery",
       "populate[products]": "true",
       ...COMMUNITY_POPULATE_NAMED,
     });
@@ -159,9 +155,6 @@ describe("populate format guard over every fetcher (contract §9)", () => {
     ["getListingBySlug (en + ES fallback)", () => getListingBySlug("x", "en")],
     ["getListingsByCategorySlug", () => getListingsByCategorySlug("services", "es-MX")],
     ["getFeaturedListings", () => getFeaturedListings("es-MX")],
-    ["getCommunityMembers", () => getCommunityMembers("es-MX")],
-    ["getFeaturedCommunityMembers", () => getFeaturedCommunityMembers("es-MX")],
-    ["getCommunityMemberBySlug", () => getCommunityMemberBySlug("x", "es-MX")],
     ["getSiteContent", () => getSiteContent("key", "es-MX")],
     ["getSiteContents", () => getSiteContents(["a", "b"], "es-MX")],
     ["getLegalPage", () => getLegalPage("privacy-notice", "es-MX")],
@@ -178,43 +171,5 @@ describe("populate format guard over every fetcher (contract §9)", () => {
     for (const call of fetchMock.mock.calls) {
       expectNoMixedPopulate(String(call[0]));
     }
-  });
-});
-
-describe("member fetches populate the full community subset (named form)", () => {
-  beforeEach(() => {
-    fetchMock.mockReset();
-    fetchMock.mockImplementation(() => Promise.resolve(strapiOkEmpty()));
-    (import.meta.env as any).STRAPI_URL = "http://localhost:1337";
-    clearCmsCache();
-  });
-
-  it("getCommunityMembers populates photo, listings and community", async () => {
-    await getCommunityMembers("es-MX");
-    expect(paramsOf(String(fetchMock.mock.calls[0][0]))).toMatchObject({
-      "populate[photo]": "true",
-      "populate[listings]": "true",
-      ...COMMUNITY_POPULATE_NAMED,
-    });
-  });
-
-  it("getFeaturedCommunityMembers populates photo and community", async () => {
-    await getFeaturedCommunityMembers("es-MX");
-    expect(paramsOf(String(fetchMock.mock.calls[0][0]))).toMatchObject({
-      "populate[photo]": "true",
-      ...COMMUNITY_POPULATE_NAMED,
-    });
-  });
-
-  it("getCommunityMemberBySlug populates the full detail set and community", async () => {
-    await getCommunityMemberBySlug("x", "es-MX");
-    expect(paramsOf(String(fetchMock.mock.calls[0][0]))).toMatchObject({
-      "populate[photo]": "true",
-      "populate[gallery]": "true",
-      "populate[social]": "true",
-      "populate[listings]": "true",
-      "populate[relatedMembers][populate][0]": "photo",
-      ...COMMUNITY_POPULATE_NAMED,
-    });
   });
 });

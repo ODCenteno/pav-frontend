@@ -25,7 +25,7 @@ import {
 // transformCommunityMember — previously untested (largest coverage gap)
 // ─────────────────────────────────────────────────────────────────────
 describe("transformCommunityMember", () => {
-  it("transforms a full member with listings, relatedMembers, and social", () => {
+  it("transforms a full member with listings and contact-derived social links", () => {
     const item = {
       id: 1,
       documentId: "doc-member",
@@ -48,19 +48,6 @@ describe("transformCommunityMember", () => {
             { documentId: "doc-b", title: "No slug" },
           ],
         },
-        relatedMembers: {
-          data: [
-            {
-              id: 20,
-              documentId: "doc-rel",
-              attributes: {
-                name: "Ana",
-                slug: "ana",
-                legacyNote: { "es-MX": "Nota", en: "Note" },
-              },
-            },
-          ],
-        },
       },
     };
 
@@ -78,12 +65,6 @@ describe("transformCommunityMember", () => {
     expect(out.order).toBe(3);
     // listings: first resolves slug, second falls back to documentId
     expect(out.listingSlugs).toEqual(["tour-a", "doc-b"]);
-    // relatedMembers
-    expect(out.relatedMembers).toHaveLength(1);
-    expect(out.relatedMembers[0].id).toBe("20");
-    expect(out.relatedMembers[0].name).toBe("Ana");
-    expect(out.relatedMembers[0].slug).toBe("ana");
-    expect(out.relatedMembers[0].legacyNote).toBe("Nota");
     // social derived from contact
     expect(out.social.length).toBeGreaterThan(0);
   });
@@ -120,14 +101,13 @@ describe("transformCommunityMember", () => {
     expect(out.bio).toBe("Bio ES");
   });
 
-  it("handles a member with no listings/relatedMembers/gallery", () => {
+  it("handles a member with no listings/gallery", () => {
     const item = {
       id: 4,
       attributes: { name: "Solo", slug: "solo" },
     };
     const out = transformCommunityMember(item as any, "es-MX");
     expect(out.listingSlugs).toEqual([]);
-    expect(out.relatedMembers).toEqual([]);
     expect(out.galleryUrls).toEqual([]);
     expect(out.photo).toBeUndefined();
     expect(out.social).toEqual([]);
@@ -169,7 +149,6 @@ describe("transformStory", () => {
       theme: "craft",
       storyteller: "Paquita",
       image: { url: "/uploads/story.jpg" },
-      gallery: [{ url: "/uploads/s1.jpg" }],
     };
     const en = transformStory(raw as any, "en");
     expect(en.title).toBe("Title EN");
@@ -178,7 +157,6 @@ describe("transformStory", () => {
     expect(en.era).toBe("2020");
     expect(en.theme).toBe("craft");
     expect(en.imageUrl).toContain("/uploads/story.jpg");
-    expect(en.galleryUrls).toHaveLength(1);
   });
 
   it("falls back to esRaw narrative/title when current is empty", () => {
@@ -467,7 +445,6 @@ describe("transformListing — full member mapping", () => {
     expect(member?.galleryUrls).toEqual([]);
     expect(member?.social).toEqual([]);
     expect(member?.listingSlugs).toEqual([]);
-    expect(member?.relatedMembers).toEqual([]);
   });
 
   it("falls back to the ES member fields per index (same policy as stories)", () => {

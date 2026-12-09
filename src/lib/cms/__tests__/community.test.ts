@@ -103,8 +103,6 @@ describe("getCommunities", () => {
       "historyHeader",
       "historyMilestones",
       "touristMapImage",
-      "highlightsHeader",
-      "highlights.image",
       "gallery",
       "finalCta",
     ]) {
@@ -161,7 +159,6 @@ describe("getCommunities", () => {
     expect(result).toHaveLength(1);
     expect(result[0].slug).toBe("loreto");
     expect(result[0].name).toBe("Loreto");
-    expect(result[0].highlights).toEqual([]);
   });
 });
 

@@ -15,13 +15,11 @@ import { SITE_BRAND_NAME } from '../config/brand';
 import type { Listing } from '../types/listing.type';
 import type { SiteContent } from '../types/site-content.type';
 import type { HomepageData } from '../types/homepage.type';
-import type { CommunityMember } from '../types/community.type';
 import {
   transformCategory,
   transformListing,
   transformSiteContent,
   transformHomepage,
-  transformCommunityMember,
   unwrap,
   type StrapiItem,
   type CategoryAttributes,
@@ -130,7 +128,6 @@ export const LISTING_FULL_POPULATE: Record<string, string> = {
   'populate[members][populate][1]': 'gallery',
   'populate[members][populate][2]': 'contact',
   'populate[stories][populate][0]': 'image',
-  'populate[stories][populate][1]': 'gallery',
   'populate[products]': 'true',
   // Contract §9 community subset.
   'populate[community][fields][0]': 'name',
@@ -153,19 +150,6 @@ export const LISTING_SLIM_POPULATE: Record<string, string> = {
   'populate[tags]': 'true',
   'populate[contact]': 'true',
   // Contract §9 community subset.
-  'populate[community][fields][0]': 'name',
-  'populate[community][fields][1]': 'slug',
-  'populate[community][fields][2]': 'color',
-  'populate[community][fields][3]': 'textColor',
-  'populate[community][populate][0]': 'badgeIcon',
-};
-
-/**
- * Contract §9 community populate entries for community-member fetches.
- * Named form only — the member queries mix these with other named entries
- * (contract §9 populate format rule).
- */
-const COMMUNITY_MEMBER_COMMUNITY_POPULATE: Record<string, string> = {
   'populate[community][fields][0]': 'name',
   'populate[community][fields][1]': 'slug',
   'populate[community][fields][2]': 'color',
@@ -273,91 +257,6 @@ export async function getFeaturedListings(locale: string = 'es-MX', limit: numbe
       return res.data.map((item) => transformListing(item, locale));
     })) ?? []
   );
-}
-
-// ---------- community members ----------
-
-export async function getCommunityMembers(locale: string = 'es-MX'): Promise<CommunityMember[]> {
-  return (
-    (await safe(async () => {
-      const res = await strapiGet<CommunityMemberAttributes>('/community-members', {
-        'filters[publishedAt][$notNull]': 'true',
-        // Named form (contract §9): mixed with the community entries below.
-        'populate[photo]': 'true',
-        'populate[listings]': 'true',
-        ...COMMUNITY_MEMBER_COMMUNITY_POPULATE,
-        sort: 'order:asc',
-        'pagination[pageSize]': '100',
-        locale,
-      });
-      return res.data.map((item) => transformCommunityMember(item, locale));
-    })) ?? []
-  );
-}
-
-export async function getFeaturedCommunityMembers(
-  locale: string = 'es-MX',
-  limit: number = 6,
-): Promise<CommunityMember[]> {
-  return (
-    (await safe(async () => {
-      const res = await strapiGet<CommunityMemberAttributes>('/community-members', {
-        'filters[publishedAt][$notNull]': 'true',
-        'filters[isFeatured][$eq]': 'true',
-        // Named form (contract §9): mixed with the community entries below.
-        'populate[photo]': 'true',
-        ...COMMUNITY_MEMBER_COMMUNITY_POPULATE,
-        sort: 'order:asc',
-        'pagination[pageSize]': String(limit),
-        locale,
-      });
-      return res.data.map((item) => transformCommunityMember(item, locale));
-    })) ?? []
-  );
-}
-
-export async function getCommunityMembersWithFallback(locale: string = 'es-MX'): Promise<CommunityMember[]> {
-  const fromCms = await getCommunityMembers(locale);
-  if (fromCms.length > 0) return fromCms;
-  return [];
-}
-
-export async function getCommunityMemberBySlug(
-  slug: string,
-  locale: string = 'es-MX',
-): Promise<CommunityMember | null> {
-  return safe(async () => {
-    const res = await strapiGet<CommunityMemberAttributes>('/community-members', {
-      'filters[slug][$eq]': slug,
-      'filters[publishedAt][$notNull]': 'true',
-      // Named form (contract §9): mixed with the community entries below.
-      'populate[photo]': 'true',
-      'populate[gallery]': 'true',
-      'populate[social]': 'true',
-      'populate[listings]': 'true',
-      'populate[relatedMembers][populate][0]': 'photo',
-      ...COMMUNITY_MEMBER_COMMUNITY_POPULATE,
-      'pagination[pageSize]': '1',
-      locale,
-    });
-    if (res.data.length === 0) return null;
-
-    // EN fallback: when locale is 'en', also fetch the ES version so empty EN
-    // narrative fields (bio, role, pullQuote, legacyNote) can fall back to ES.
-    let esItem: StrapiItem<CommunityMemberAttributes> | null = null;
-    if (locale.startsWith('en')) {
-      const esRes = await strapiGet<CommunityMemberAttributes>('/community-members', {
-        'filters[slug][$eq]': slug,
-        'filters[publishedAt][$notNull]': 'true',
-        'populate[0]': 'photo',
-        locale: 'es-MX',
-        'pagination[pageSize]': '1',
-      });
-      esItem = esRes.data.length > 0 ? esRes.data[0] : null;
-    }
-
-    return transformCommunityMember(res.data[0], locale, esItem);
-  });
 }
 
 // ---------- site content ----------
@@ -535,16 +434,12 @@ export async function getGlobalSettings(): Promise<{
  */
 const HOMEPAGE_POPULATE = {
   'populate[0]': 'hero.images',
-  'populate[1]': 'highlights.image',
-  'populate[2]': 'quickFactsImage1',
-  'populate[3]': 'quickFactsImage2',
-  'populate[4]': 'mapSection.image',
-  'populate[5]': 'highlightsHeader',
-  'populate[6]': 'quickFactsHeader',
-  'populate[7]': 'quickFacts',
-  'populate[8]': 'finalCta',
-  'populate[9]': 'mapSection.centerPoint',
-  'populate[10]': 'regionMapImage',
+  'populate[1]': 'mapSection.image',
+  'populate[2]': 'quickFactsHeader',
+  'populate[3]': 'quickFacts',
+  'populate[4]': 'finalCta',
+  'populate[5]': 'mapSection.centerPoint',
+  'populate[6]': 'regionMapImage',
 } as const;
 
 export async function getHomepage(locale: string = 'es-MX'): Promise<HomepageData | null> {
@@ -615,19 +510,6 @@ function mergeHomepage(cms: HomepageData, fb: HomepageData): HomepageData {
         alt: str(img.alt, fb.hero.images[i]?.alt || ''),
       })),
     },
-    highlights: {
-      header: {
-        title: str(cms.highlights.header.title, fb.highlights.header.title),
-        subtitle: str(cms.highlights.header.subtitle, fb.highlights.header.subtitle),
-      },
-      items: arr(cms.highlights.items, fb.highlights.items).map((h, i) => ({
-        title: str(h.title, fb.highlights.items[i]?.title || ''),
-        description: str(h.description, fb.highlights.items[i]?.description || ''),
-        image: str(h.image, fb.highlights.items[i]?.image || ''),
-        alt: str(h.alt, fb.highlights.items[i]?.alt || ''),
-        link: h.link || fb.highlights.items[i]?.link,
-      })),
-    },
     quickFacts: {
       header: {
         title: str(cms.quickFacts.header.title, fb.quickFacts.header.title),
@@ -638,9 +520,6 @@ function mergeHomepage(cms: HomepageData, fb: HomepageData): HomepageData {
         value: str(q.value, fb.quickFacts.items[i]?.value || ''),
         description: str(q.description, fb.quickFacts.items[i]?.description || ''),
       })),
-      images: cms.quickFacts.images.map((url, i) =>
-        str(url, fb.quickFacts.images[i] || '')
-      ),
     },
     mapSection: {
       title: str(cms.mapSection.title, fb.mapSection.title),
@@ -676,35 +555,6 @@ const HOMEPAGE_FALLBACK_ES: HomepageData = {
       { url: '/images/PAV-Lanscape-Fuga.webp', alt: 'Landscape' },
     ],
   },
-  highlights: {
-    header: {
-      title: 'Lo más destacado',
-      subtitle: 'Descubre las mejores opciones para tu visita',
-    },
-    items: [
-      {
-        title: 'Experiencias para disfrutar',
-        description: 'Descubre actividades únicas para conectar con la naturaleza, la cultura local y la hospitalidad de la comunidad.',
-        image: '/images/pav-landscape-13.webp',
-        alt: 'Experiences',
-        link: '/experiencias',
-      },
-      {
-        title: 'Hospédate con nosotros',
-        description: 'Encuentra opciones de alojamiento que combinan comodidad, naturaleza y una vista privilegiada del paisaje.',
-        image: '/images/pav-aloja-01.webp',
-        alt: 'Accommodation',
-        link: '/sitios?category=accommodation',
-      },
-      {
-        title: 'Sabores de la región',
-        description: 'Desde mariscos frescos hasta cocina tradicional, conoce los lugares donde podrás disfrutar la gastronomía local.',
-        image: '/images/PAV-Comida.webp',
-        alt: 'Restaurants',
-        link: '/sitios?category=restaurants',
-      },
-    ],
-  },
   quickFacts: {
     header: {
       title: 'Lo esencial de un vistazo',
@@ -718,7 +568,6 @@ const HOMEPAGE_FALLBACK_ES: HomepageData = {
       { title: 'Biodiversidad', value: '1,300+ especies', description: 'En el Parque Nacional Bahía de Loreto se han registrado más de 1,300 especies de plantas y animales.' },
       { title: 'Qué hacer', value: 'Snorkel · Kayak · Hiking', description: 'La región destaca por actividades como kayak, snorkel, senderismo, campamento y observación de fauna.' },
     ],
-    images: ['/images/pav-01.jpg', '/images/pav-04.jpg'],
   },
   mapSection: {
     title: 'Mapa del Destino',
@@ -753,35 +602,6 @@ const HOMEPAGE_FALLBACK_EN: HomepageData = {
       { url: '/images/PAV-Lanscape-Fuga.webp', alt: 'Landscape' },
     ],
   },
-  highlights: {
-    header: {
-      title: 'Highlights',
-      subtitle: 'Discover the best options for your visit',
-    },
-    items: [
-      {
-        title: 'Experiences to enjoy',
-        description: 'Discover unique activities to connect with nature, local culture, and community hospitality.',
-        image: '/images/pav-landscape-13.webp',
-        alt: 'Experiences',
-        link: '/en/experiences',
-      },
-      {
-        title: 'Stay with us',
-        description: 'Find accommodation options that combine comfort, nature, and a privileged view of the landscape.',
-        image: '/images/pav-aloja-01.webp',
-        alt: 'Accommodation',
-        link: '/en/sitios?category=accommodation',
-      },
-      {
-        title: 'Flavors of the region',
-        description: 'From fresh seafood to traditional cuisine, discover the places where you can enjoy local gastronomy.',
-        image: '/images/PAV-Comida.webp',
-        alt: 'Restaurants',
-        link: '/en/sitios?category=restaurants',
-      },
-    ],
-  },
   quickFacts: {
     header: {
       title: 'At a glance',
@@ -795,7 +615,6 @@ const HOMEPAGE_FALLBACK_EN: HomepageData = {
       { title: 'Biodiversity', value: '1,300+ species', description: 'More than 1,300 plant and animal species have been recorded in Loreto Bay National Park.' },
       { title: 'What to do', value: 'Snorkel · Kayak · Hiking', description: 'The area is ideal for kayaking, snorkeling, hiking, camping, and wildlife-focused activities.' },
     ],
-    images: ['/images/pav-01.jpg', '/images/pav-04.jpg'],
   },
   mapSection: {
     title: 'Destination Map',

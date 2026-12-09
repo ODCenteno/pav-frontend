@@ -61,8 +61,6 @@ describe("transformCommunity", () => {
         historyText: "History text",
         touristMapImage: { url: "/uploads/map.png" },
         touristMapCaption: "Caption",
-        highlightsHeader: { title: "Destacados", subtitle: "Sub" },
-        highlights: [{ title: "H1", description: "D1", image: { url: "/uploads/h1.jpg" }, link: "/sitios" }],
         gallery: { data: [{ id: 1, attributes: { url: "/uploads/g1.jpg" } }] },
         finalCta: { title: "CTA", description: "Desc", buttonLabel: "Go", buttonLink: "/go" },
       }),
@@ -86,10 +84,6 @@ describe("transformCommunity", () => {
     expect(out.historyText).toBe("History text");
     expect(out.touristMapImage).toBe("http://localhost:1337/uploads/map.png");
     expect(out.touristMapCaption).toBe("Caption");
-    expect(out.highlightsHeader).toEqual({ title: "Destacados", subtitle: "Sub" });
-    expect(out.highlights).toEqual([
-      { title: "H1", description: "D1", image: "http://localhost:1337/uploads/h1.jpg", alt: "", link: "/sitios" },
-    ]);
     // Quick facts are not part of the community view model anymore.
     expect(out).not.toHaveProperty("quickFactsHeader");
     expect(out).not.toHaveProperty("quickFacts");
@@ -162,13 +156,11 @@ describe("transformCommunity", () => {
     it("defaults repeatable sections to [] and optional components to undefined", () => {
       const out = transformCommunity(communityItem({}), "es-MX");
       expect(out.historyMilestones).toEqual([]);
-      expect(out.highlights).toEqual([]);
       expect(out.gallery).toEqual([]);
       expect(out.historyHeader).toBeUndefined();
       expect(out.historyText).toBeUndefined();
       expect(out.touristMapImage).toBeUndefined();
       expect(out.touristMapCaption).toBeUndefined();
-      expect(out.highlightsHeader).toBeUndefined();
       expect(out.description).toBeUndefined();
       expect(out.googleMapsUrl).toBeUndefined();
       expect(out.finalCta).toBeUndefined();
@@ -206,7 +198,6 @@ describe("transformCommunity", () => {
       expect(out.order).toBe(3);
       expect(out.badgeIcon).toBe("");
       expect(out.heroImage).toBeUndefined();
-      expect(out.highlights).toEqual([]);
     });
   });
 });
@@ -382,21 +373,7 @@ describe("transformCommunityMember — community, shortDescription, phone, whats
     expect(out.whatsapp).toBe("+526141234567");
   });
 
-  it("falls back to social links (platform phone/whatsapp) when contact is absent", () => {
-    const out = transformCommunityMember(
-      memberItem({
-        social: [
-          { platform: "whatsapp", handle: "526141234567", url: "https://wa.me/526141234567" },
-          { platform: "phone", handle: "+52 614 123 4567", url: "tel:+526141234567" },
-        ],
-      }),
-      "es-MX",
-    );
-    expect(out.whatsapp).toBe("+526141234567");
-    expect(out.phone).toBe("+526141234567");
-  });
-
-  it("leaves phone/whatsapp undefined when neither source has them", () => {
+  it("leaves phone/whatsapp undefined when the contact has none", () => {
     const out = transformCommunityMember(memberItem({}), "es-MX");
     expect(out.phone).toBeUndefined();
     expect(out.whatsapp).toBeUndefined();

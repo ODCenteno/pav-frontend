@@ -16,7 +16,6 @@ describe.each([
   ["components/site-detail/SiteHero.astro", /imageAttrs\(image, imageSources, "100vw"\)/],
   ["components/site-detail/StoryTimeline.astro", /imageAttrs\(story\.imageUrl, imageSources, STORY_IMAGE_SIZES\)/],
   ["components/community-page/CommunityHero.astro", /imageAttrs\(image, imageSources, "100vw"\)/],
-  ["components/main/highlights/Highlights.astro", /imageAttrs\(card\.image, imageSources, HIGHLIGHT_IMAGE_SIZES\)/],
   ["components/site-detail/GalleryManager.tsx", /reactImageAttrs\(img\.src, imageSources, SITE_GALLERY_SIZES\)/],
   ["components/site-detail/GalleryLightbox.tsx", /reactImageAttrs\(images\[currentIndex\], imageSources, "100vw", \{ dimensions: false \}\)/],
   ["components/site-detail/MemberCards.tsx", /reactImageAttrs\(member\.photo, member\.imageSources, "64px"\)/],

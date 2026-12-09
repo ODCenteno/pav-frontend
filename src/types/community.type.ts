@@ -1,6 +1,6 @@
 import type { Location, SocialLink } from './common.type';
 import type { ResponsiveImageMap } from '../utils/responsiveImage';
-import type { CtaData, HighlightCard, SectionHeader } from './homepage.type';
+import type { CtaData, SectionHeader } from './homepage.type';
 
 export type StoryTheme = 'origin' | 'craft' | 'legacy' | 'sustainability' | 'community';
 
@@ -47,8 +47,6 @@ export interface Community extends CommunityRef {
   touristMapImage?: string;
   touristMapCaption?: string;
   /** Rendered as "Experiencias destacadas". */
-  highlightsHeader?: SectionHeader;
-  highlights: HighlightCard[];
   /** Photos only. */
   gallery: string[];
   /** Links to the other community. */
@@ -65,7 +63,6 @@ export interface StoryBlock {
   theme?: StoryTheme;
   storyteller?: string;
   imageUrl?: string;
-  galleryUrls: string[];
 }
 
 export interface ProductItem {
@@ -81,13 +78,6 @@ export interface AmenityItem {
 export interface RecommendationItem {
   label: string;
   description?: string;
-}
-
-export interface RelatedMemberRef {
-  id: string;
-  name: string;
-  slug?: string;
-  legacyNote?: string;
 }
 
 export interface CommunityMemberSummary {
@@ -111,7 +101,6 @@ export interface CommunityMember extends CommunityMemberSummary {
   phone?: string;
   whatsapp?: string;
   listingSlugs: string[];
-  relatedMembers: RelatedMemberRef[];
   isFeatured?: boolean;
   order?: number;
   /** Strapi `formats` of the photo and gallery, keyed by URL. */

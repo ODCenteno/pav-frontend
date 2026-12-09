@@ -25,11 +25,10 @@ import type {
   ProductItem,
   AmenityItem,
   RecommendationItem,
-  RelatedMemberRef,
 } from '../types/community.type';
 import type { ContactInfo, SocialLink } from '../types/common.type';
 import { navigation } from './navigation';
-import { composePhone, formatPhone, normalizePhone, telHref, whatsappHref } from './phone';
+import { composePhone, formatPhone, telHref, whatsappHref } from './phone';
 import { getCommunityBySlug } from '../data/communities';
 import { responsiveImageFromMedia, type ResponsiveImageMap } from './responsiveImage';
 
@@ -357,7 +356,6 @@ export interface StoryBlockAttributes {
   theme?: string;
   storyteller?: string;
   image?: StrapiMedia;
-  gallery?: StrapiMediaArray;
 }
 
 export interface ProductItemAttributes {
@@ -379,11 +377,7 @@ export interface CommunityMemberAttributes {
   photo?: StrapiMedia;
   gallery?: StrapiMediaArray;
   contact?: ContactInfoAttributes;
-  // Repeatable social component (platform/handle/url), populated by detail
-  // fetches; used as the phone/whatsapp fallback when contact is absent.
-  social?: SocialLinkAttributes[];
   listings?: { data: StrapiItem<ListingAttributes>[] };
-  relatedMembers?: { data: StrapiItem<CommunityMemberAttributes>[] };
   legacyNote?: string | { 'es-MX': string; en: string };
   isFeatured?: boolean;
   order?: number;
@@ -414,13 +408,6 @@ export interface SectionHeaderAttributes {
   subtitle?: string;
 }
 
-export interface HighlightCardAttributes {
-  title?: string;
-  description?: string;
-  image?: StrapiMedia;
-  link?: string;
-}
-
 export interface QuickFactAttributes {
   title?: string;
   value?: string;
@@ -446,12 +433,8 @@ export interface CtaSectionAttributes {
 
 export interface HomepageAttributes {
   hero?: HeroSectionAttributes;
-  highlightsHeader?: SectionHeaderAttributes;
-  highlights?: HighlightCardAttributes[];
   quickFactsHeader?: SectionHeaderAttributes;
   quickFacts?: QuickFactAttributes[];
-  quickFactsImage1?: StrapiMedia;
-  quickFactsImage2?: StrapiMedia;
   mapSection?: MapSectionAttributes;
   finalCta?: CtaSectionAttributes;
   /** Contract §8. */
@@ -843,7 +826,6 @@ export function transformStory(
     theme: (raw.theme as StoryTheme) || undefined,
     storyteller: raw.storyteller || undefined,
     imageUrl: mediaUrl(raw.image) || undefined,
-    galleryUrls: mediaUrls(raw.gallery),
   };
 }
 
@@ -912,32 +894,15 @@ export function transformCommunityMember(
     return la.slug || String(l.id ?? l.documentId);
   });
 
-  const relatedMembers: RelatedMemberRef[] = (a.relatedMembers?.data || []).map((m) => {
-    const ma = unwrap(m);
-    return {
-      id: String(m.id ?? m.documentId ?? ma.slug),
-      name: ma.name || '',
-      slug: ma.slug || undefined,
-      legacyNote: pickLocalized(ma.legacyNote, locale) || undefined,
-    };
-  });
-
   // Contract §6: members get their community only from the relation
   // (the deprecated `locality` fallback was removed in the contract phase).
   const community = communityRefFromRelation(a.community, locale);
 
-  // Phone/whatsapp (contract §5b): E.164 from the contact component; when
-  // it has none, fall back to the social links with the matching platform,
-  // normalized with the same rules.
+  // Phone/whatsapp (contract §5b): E.164 from the contact component.
   const contact = normalizeContact(a.contact);
   const derivedSocial = contactToSocialLinks(contact);
-  const rawSocial = Array.isArray(a.social) ? a.social : [];
-  const fromSocial = (platform: 'phone' | 'whatsapp'): string | undefined => {
-    const link = rawSocial.find((s) => s.platform === platform);
-    return normalizePhone(link?.handle) ?? normalizePhone(link?.url);
-  };
-  const phone = contact?.phone ?? fromSocial('phone');
-  const whatsapp = contact?.whatsapp ?? fromSocial('whatsapp');
+  const phone = contact?.phone;
+  const whatsapp = contact?.whatsapp;
 
   return {
     id,
@@ -960,7 +925,6 @@ export function transformCommunityMember(
     imageSources: collectImageSources(a.photo, a.gallery),
     social: derivedSocial,
     listingSlugs,
-    relatedMembers,
     isFeatured: a.isFeatured,
     order: a.order,
   };
@@ -992,25 +956,12 @@ export function transformHomepage(item: StrapiItem<HomepageAttributes>, locale: 
       : hero.images?.data || []
   ) as any[];
 
-  const highlightsHeader = a.highlightsHeader || {};
-  const highlightsItems = (a.highlights || []).map((h: any) => ({
-    title: localized(h.title, locale)[l],
-    description: localized(h.description, locale)[l],
-    image: resolveMediaUrl(getUrlFromMedia(h.image)),
-    alt: getAltFromMedia(h.image),
-    link: h.link || undefined,
-  }));
-
   const quickFactsHeader = a.quickFactsHeader || {};
   const quickFactsItems = (a.quickFacts || []).map((q: any) => ({
     title: localized(q.title, locale)[l],
     value: localized(q.value, locale)[l],
     description: localized(q.description, locale)[l],
   }));
-  const quickFactsImages = [
-    resolveMediaUrl(getUrlFromMedia(a.quickFactsImage1)),
-    resolveMediaUrl(getUrlFromMedia(a.quickFactsImage2)),
-  ];
 
   const mapSection = a.mapSection || {};
   const mapImage = resolveMediaUrl(getUrlFromMedia(mapSection.image));
@@ -1029,20 +980,12 @@ export function transformHomepage(item: StrapiItem<HomepageAttributes>, locale: 
         alt: getAltFromMedia(img),
       })),
     },
-    highlights: {
-      header: {
-        title: localized(highlightsHeader.title, locale)[l],
-        subtitle: localized(highlightsHeader.subtitle, locale)[l],
-      },
-      items: highlightsItems,
-    },
     quickFacts: {
       header: {
         title: localized(quickFactsHeader.title, locale)[l],
         subtitle: localized(quickFactsHeader.subtitle, locale)[l],
       },
       items: quickFactsItems,
-      images: quickFactsImages,
     },
     mapSection: {
       title: localized(mapSection.title, locale)[l],
@@ -1093,8 +1036,6 @@ export interface CommunityAttributes {
   historyText?: string | { 'es-MX': string; en: string };
   touristMapImage?: StrapiMedia;
   touristMapCaption?: string | { 'es-MX': string; en: string };
-  highlightsHeader?: SectionHeaderAttributes;
-  highlights?: HighlightCardAttributes[];
   gallery?: StrapiMediaArray;
   finalCta?: CtaSectionAttributes;
 }
@@ -1166,14 +1107,6 @@ export function transformCommunity(
     historyText: pickLocalized(a.historyText, locale) || undefined,
     touristMapImage: a.touristMapImage ? mediaUrl(a.touristMapImage) : undefined,
     touristMapCaption: pickLocalized(a.touristMapCaption, locale) || undefined,
-    highlightsHeader: toSectionHeader(a.highlightsHeader, locale, l),
-    highlights: (a.highlights || []).map((h) => ({
-      title: localized(h.title, locale)[l],
-      description: localized(h.description, locale)[l],
-      image: mediaUrl(h.image),
-      alt: getAltFromMedia(h.image),
-      link: h.link || undefined,
-    })),
     gallery: mediaUrls(a.gallery),
     finalCta: a.finalCta
       ? {
@@ -1183,7 +1116,7 @@ export function transformCommunity(
           buttonLink: a.finalCta.buttonLink || '#',
         }
       : undefined,
-    imageSources: collectImageSources(a.heroImage, a.gallery, ...(a.highlights || []).map((h) => h.image)),
+    imageSources: collectImageSources(a.heroImage, a.gallery),
   };
 }
 

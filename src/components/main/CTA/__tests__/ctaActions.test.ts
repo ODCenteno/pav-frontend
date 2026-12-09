@@ -18,7 +18,6 @@ function community(overrides: Partial<Community>): Community {
     textColor: "#08806D",
     order: 1,
     historyMilestones: [],
-    highlights: [],
     gallery: [],
     ...overrides,
   };

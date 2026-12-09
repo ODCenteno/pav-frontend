@@ -55,10 +55,6 @@
       "desc": "From fresh seafood to traditional cuisine, discover the places where you can enjoy local gastronomy."
     }
   },
-  "highlights": {
-    "title": "Highlights",
-    "subtitle": "Discover the best options for your visit"
-  },
   "quickFacts": {
     "title": "At a glance",
     "subtitle": "A few facts that make Puerto Agua Verde & Rancho San Cosme worth the trip.",
@@ -239,7 +235,6 @@
     "heroAlt": "View of {{name}}",
     "listingsTitle": "Things to do in {{name}}",
     "historyTitle": "History",
-    "highlightsTitle": "Featured experiences",
     "cta": {
       "title": "Discover {{name}}",
       "button": "Visit {{name}}"

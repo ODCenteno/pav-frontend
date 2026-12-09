@@ -83,19 +83,6 @@ describe("transformCommunityMember — phone numbers (§5b)", () => {
     expect(out.whatsapp).toBe("+526131234567");
   });
 
-  it("normalizes the social-link fallback when contact has no numbers", () => {
-    const out = transformCommunityMember(
-      memberItem({
-        social: [
-          { platform: "whatsapp", handle: "526141234567" },
-          { platform: "phone", url: "tel:+526141234567" },
-        ],
-      }),
-    );
-    expect(out.whatsapp).toBe("+526141234567");
-    expect(out.phone).toBe("+526141234567");
-  });
-
   it("drops values that cannot be composed or normalized", () => {
     const out = transformCommunityMember(memberItem({ contact: { phoneNumber: "12345" } }));
     expect(out.phone).toBeUndefined();

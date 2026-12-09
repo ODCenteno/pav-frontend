@@ -46,7 +46,6 @@ const KEYS = [
   "communityDetail.heroAlt",
   "communityDetail.listingsTitle",
   "communityDetail.historyTitle",
-  "communityDetail.highlightsTitle",
   "communityDetail.cta.title",
   "communityDetail.cta.button",
   "favoritesPage.seo.siteTitle",

@@ -12,14 +12,6 @@ export interface SectionHeader {
   subtitle: string;
 }
 
-export interface HighlightCard {
-  title: string;
-  description: string;
-  image: string;
-  alt: string;
-  link?: string;
-}
-
 export interface QuickFact {
   title: string;
   value: string;
@@ -46,14 +38,9 @@ export interface CtaData {
 
 export interface HomepageData {
   hero: HeroData;
-  highlights: {
-    header: SectionHeader;
-    items: HighlightCard[];
-  };
   quickFacts: {
     header: SectionHeader;
     items: QuickFact[];
-    images: string[];
   };
   mapSection: MapSectionData;
   /** Static BCS/Loreto map shown left of the map section. */

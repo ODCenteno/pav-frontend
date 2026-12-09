@@ -271,11 +271,7 @@ describe("cms client", () => {
       const url = fetchMock.mock.calls[0][0] as string;
       const required = [
         "hero.images",
-        "highlights.image",
-        "quickFactsImage1",
-        "quickFactsImage2",
         "mapSection.image",
-        "highlightsHeader",
         "quickFactsHeader",
         "quickFacts",
         "finalCta",
@@ -322,11 +318,8 @@ describe("cms client", () => {
             },
           },
           // These components are missing (as they were before the populate fix)
-          highlightsHeader: null,
           quickFactsHeader: null,
           quickFacts: null,
-          quickFactsImage1: null,
-          quickFactsImage2: null,
           finalCta: null,
         })
       );
@@ -338,9 +331,7 @@ describe("cms client", () => {
 
       // Empty fields fall back to local
       expect(data.quickFacts.items.length).toBeGreaterThan(0); // fallback
-      expect(data.quickFacts.images[0]).toMatch(/^\/images\//); // fallback image
       expect(data.finalCta.title).toBeTruthy(); // fallback
-      expect(data.highlights.items.length).toBeGreaterThan(0); // fallback
     });
 
     it("returns English fallback for en locale when CMS empty", async () => {

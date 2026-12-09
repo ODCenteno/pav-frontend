@@ -55,10 +55,6 @@
       "desc": "Desde mariscos frescos hasta cocina tradicional, conoce los lugares donde podrás disfrutar la gastronomía local."
     }
   },
-  "highlights": {
-    "title": "Lo más destacado",
-    "subtitle": "Descubre las mejores opciones para tu visita"
-  },
   "quickFacts": {
     "title": "Lo esencial de un vistazo",
     "subtitle": "Datos rápidos para entender por qué Puerto Agua Verde y Rancho San Cosme merecen el viaje.",
@@ -239,7 +235,6 @@
     "heroAlt": "Vista de {{name}}",
     "listingsTitle": "Qué hacer en {{name}}",
     "historyTitle": "Historia",
-    "highlightsTitle": "Experiencias destacadas",
     "cta": {
       "title": "Conoce {{name}}",
       "button": "Visitar {{name}}"

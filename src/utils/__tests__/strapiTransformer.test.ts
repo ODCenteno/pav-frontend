@@ -233,18 +233,6 @@ expect(out.name.en).toBe("Experiencias");
               { id: 2, url: "/uploads/hero2.jpg", alternativeText: "Nature" },
             ],
           },
-          highlightsHeader: {
-            title: "Lo más destacado",
-            subtitle: "Descubre las mejores opciones",
-          },
-          highlights: [
-            {
-              title: "Experiencias",
-              description: "Actividades únicas...",
-              image: { id: 5, url: "/uploads/exp.jpg", alternativeText: "Experiences" },
-              link: "/experiencias",
-            },
-          ],
           quickFactsHeader: {
             title: "Lo esencial",
             subtitle: "Datos rápidos",
@@ -253,8 +241,6 @@ expect(out.name.en).toBe("Experiencias");
             { title: "A 2h de Loreto", value: "98 km", description: "Trayecto aproximado de 2 horas." },
             { title: "Mejor época", value: "Mayo–junio", description: "Ventana para actividades." },
           ],
-          quickFactsImage1: { id: 6, url: "/uploads/qf1.jpg", alternativeText: "QF1" },
-          quickFactsImage2: { id: 7, url: "/uploads/qf2.jpg", alternativeText: "QF2" },
           mapSection: {
             title: "Mapa del Destino",
             description: "Explora los puntos clave...",
@@ -282,15 +268,9 @@ expect(out.name.en).toBe("Experiencias");
       expect(out.hero.images[0].url).toContain("/uploads/hero1.jpg");
       expect(out.hero.images[0].alt).toBe("Coast");
 
-      // Highlights
-      expect(out.highlights.header.title).toBe("Lo más destacado");
-      expect(out.highlights.items[0].link).toBe("/experiencias");
-
       // QuickFacts
       expect(out.quickFacts.header.title).toBe("Lo esencial");
       expect(out.quickFacts.items).toHaveLength(2);
-      expect(out.quickFacts.images).toHaveLength(2);
-      expect(out.quickFacts.images[0]).toContain("/uploads/qf1.jpg");
 
       // Map
       expect(out.mapSection.title).toBe("Mapa del Destino");
@@ -312,9 +292,7 @@ expect(out.name.en).toBe("Experiencias");
 
       expect(out.hero.title).toBe("");
       expect(out.hero.images).toHaveLength(0);
-      expect(out.highlights.items).toHaveLength(0);
       expect(out.quickFacts.items).toHaveLength(0);
-      expect(out.quickFacts.images).toHaveLength(2);
       expect(out.mapSection.title).toBe("");
       expect(out.finalCta.title).toBe("");
     });
@@ -329,8 +307,6 @@ expect(out.name.en).toBe("Experiencias");
           ctaLabel: "CTA",
           ctaLink: "/link",
         },
-        highlightsHeader: { title: "H", subtitle: "S" },
-        highlights: [],
         quickFactsHeader: { title: "Q", subtitle: "S" },
         quickFacts: [],
         mapSection: { title: "Map", description: "D", buttonLabel: "Btn", buttonUrl: "#" },

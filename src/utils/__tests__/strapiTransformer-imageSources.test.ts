@@ -83,20 +83,18 @@ describe("transformCommunityMember: imageSources", () => {
 });
 
 describe("transformCommunity: imageSources", () => {
-  it("maps a CMS hero, the gallery and highlight images", () => {
+  it("maps a CMS hero and the gallery images", () => {
     const out = transformCommunity({
       id: 42,
       attributes: {
         slug: "puerto-agua-verde",
         heroImage: media("hero"),
         gallery: [media("c1")],
-        highlights: [{ title: "T", description: "D", image: media("hl") }],
       } as unknown as CommunityAttributes,
     });
     expect(out.heroImage).toBe(`${R2}/hero.jpg`);
     expect(out.imageSources?.[`${R2}/hero.jpg`]?.srcset).toBe(srcsetOf("hero"));
     expect(out.imageSources?.[`${R2}/c1.jpg`]?.srcset).toBe(srcsetOf("c1"));
-    expect(out.imageSources?.[`${R2}/hl.jpg`]?.srcset).toBe(srcsetOf("hl"));
   });
 
   it("has no sources for the bundled hero fallback", () => {
