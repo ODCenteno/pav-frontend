@@ -26,7 +26,7 @@ import type {
   AmenityItem,
   RecommendationItem,
 } from '../types/community.type';
-import type { ContactInfo, SocialLink } from '../types/common.type';
+import type { ContactInfo } from '../types/common.type';
 import { navigation } from './navigation';
 import { composePhone, formatPhone, telHref, whatsappHref } from './phone';
 import { getCommunityBySlug } from '../data/communities';
@@ -454,7 +454,7 @@ export function unwrap<T>(item: StrapiItem<T>): T {
   return item as unknown as T;
 }
 
-function localized(value: string | { 'es-MX': string; en: string } | null | undefined, locale: string = 'es-MX'): LocalizedString {
+function localized(value: string | { 'es-MX': string; en: string } | null | undefined): LocalizedString {
   if (Array.isArray(value)) {
     const text = asString(value);
     return { 'es-MX': text, en: text };
@@ -598,9 +598,9 @@ export function transformListing(
   return {
     id,
     slug,
-    name: localized(a.title, locale),
-    shortDescription: a.shortDescription ? localized(a.shortDescription, locale) : undefined,
-    description: a.description ? localized(asString(a.description), locale) : undefined,
+    name: localized(a.title),
+    shortDescription: a.shortDescription ? localized(a.shortDescription) : undefined,
+    description: a.description ? localized(asString(a.description)) : undefined,
     categoryId: catItem ? (unwrap(catItem) as any).slug || '' : '',
     category: catItem ? transformCategory(catItem) : undefined,
     community,
@@ -930,16 +930,15 @@ export function transformCommunityMember(
   };
 }
 
-
-export function transformSiteContent(item: StrapiItem<SiteContentAttributes>, locale: string = 'es-MX'): SiteContent {
+export function transformSiteContent(item: StrapiItem<SiteContentAttributes>): SiteContent {
   const a = unwrap(item);
   const id = String(item.id ?? item.documentId ?? a.key);
   return {
     id,
     documentId: item.documentId,
     key: a.key,
-    title: localized(a.title, locale),
-    text: localized(a.text, locale),
+    title: localized(a.title),
+    text: localized(a.text),
     order: a.order,
     extraData: a.extraData || null,
   };
@@ -958,9 +957,9 @@ export function transformHomepage(item: StrapiItem<HomepageAttributes>, locale: 
 
   const quickFactsHeader = a.quickFactsHeader || {};
   const quickFactsItems = (a.quickFacts || []).map((q: any) => ({
-    title: localized(q.title, locale)[l],
-    value: localized(q.value, locale)[l],
-    description: localized(q.description, locale)[l],
+    title: localized(q.title)[l],
+    value: localized(q.value)[l],
+    description: localized(q.description)[l],
   }));
 
   const mapSection = a.mapSection || {};
@@ -970,10 +969,10 @@ export function transformHomepage(item: StrapiItem<HomepageAttributes>, locale: 
 
   return {
     hero: {
-      title: localized(hero.title, locale)[l],
-      titleHighlight: localized(hero.titleHighlight, locale)[l],
-      description: localized(hero.description, locale)[l],
-      ctaLabel: localized(hero.ctaLabel, locale)[l],
+      title: localized(hero.title)[l],
+      titleHighlight: localized(hero.titleHighlight)[l],
+      description: localized(hero.description)[l],
+      ctaLabel: localized(hero.ctaLabel)[l],
       ctaLink: hero.ctaLink || '/sitios',
       images: heroImagesRaw.map((img: any) => ({
         url: resolveMediaUrl(getUrlFromMedia(img)),
@@ -982,15 +981,15 @@ export function transformHomepage(item: StrapiItem<HomepageAttributes>, locale: 
     },
     quickFacts: {
       header: {
-        title: localized(quickFactsHeader.title, locale)[l],
-        subtitle: localized(quickFactsHeader.subtitle, locale)[l],
+        title: localized(quickFactsHeader.title)[l],
+        subtitle: localized(quickFactsHeader.subtitle)[l],
       },
       items: quickFactsItems,
     },
     mapSection: {
-      title: localized(mapSection.title, locale)[l],
-      description: localized(mapSection.description, locale)[l],
-      buttonLabel: localized(mapSection.buttonLabel, locale)[l],
+      title: localized(mapSection.title)[l],
+      description: localized(mapSection.description)[l],
+      buttonLabel: localized(mapSection.buttonLabel)[l],
       buttonUrl: mapSection.buttonUrl || '',
       image: mapImage,
       alt: getAltFromMedia(mapSection.image),
@@ -1004,9 +1003,9 @@ export function transformHomepage(item: StrapiItem<HomepageAttributes>, locale: 
     regionMapImage: resolveMediaUrl(getUrlFromMedia(a.regionMapImage)) || undefined,
     regionMapImageAlt: getAltFromMedia(a.regionMapImage) || undefined,
     finalCta: {
-      title: localized(finalCta.title, locale)[l],
-      description: localized(finalCta.description, locale)[l],
-      buttonLabel: localized(finalCta.buttonLabel, locale)[l],
+      title: localized(finalCta.title)[l],
+      description: localized(finalCta.description)[l],
+      buttonLabel: localized(finalCta.buttonLabel)[l],
       buttonLink: finalCta.buttonLink || '#',
     },
   };
@@ -1058,8 +1057,8 @@ function toSectionHeader(
 ): { title: string; subtitle: string } | undefined {
   if (!raw) return undefined;
   return {
-    title: localized(raw.title, locale)[l],
-    subtitle: localized(raw.subtitle, locale)[l],
+    title: localized(raw.title)[l],
+    subtitle: localized(raw.subtitle)[l],
   };
 }
 
@@ -1110,9 +1109,9 @@ export function transformCommunity(
     gallery: mediaUrls(a.gallery),
     finalCta: a.finalCta
       ? {
-          title: localized(a.finalCta.title, locale)[l],
-          description: localized(a.finalCta.description, locale)[l],
-          buttonLabel: localized(a.finalCta.buttonLabel, locale)[l],
+          title: localized(a.finalCta.title)[l],
+          description: localized(a.finalCta.description)[l],
+          buttonLabel: localized(a.finalCta.buttonLabel)[l],
           buttonLink: a.finalCta.buttonLink || '#',
         }
       : undefined,
@@ -1180,15 +1179,15 @@ export function transformGoodPracticesPage(
       ? hero.images
       : hero.images?.data || []
   ) as any[];
-  const heroTitle = localized(hero.title, locale)[l];
+  const heroTitle = localized(hero.title)[l];
 
   return {
     hero: heroTitle
       ? {
           title: heroTitle,
-          titleHighlight: localized(hero.titleHighlight, locale)[l],
-          description: localized(hero.description, locale)[l],
-          ctaLabel: localized(hero.ctaLabel, locale)[l],
+          titleHighlight: localized(hero.titleHighlight)[l],
+          description: localized(hero.description)[l],
+          ctaLabel: localized(hero.ctaLabel)[l],
           ctaLink: hero.ctaLink || '',
           images: heroImagesRaw.map((img: any) => ({
             url: resolveMediaUrl(getUrlFromMedia(img)),
@@ -1199,18 +1198,18 @@ export function transformGoodPracticesPage(
     intro: toSectionHeader(a.intro, locale, l) ?? null,
     protectedArea: a.protectedArea
       ? {
-          title: localized(a.protectedArea.title, locale)[l],
-          text: localized(a.protectedArea.text, locale)[l] || undefined,
-          linkLabel: localized(a.protectedArea.linkLabel, locale)[l] || undefined,
+          title: localized(a.protectedArea.title)[l],
+          text: localized(a.protectedArea.text)[l] || undefined,
+          linkLabel: localized(a.protectedArea.linkLabel)[l] || undefined,
           linkHref: a.protectedArea.linkHref || undefined,
         }
       : null,
     anpMapImage: a.anpMapImage ? mediaUrl(a.anpMapImage) : undefined,
     conanpUrl: a.conanpUrl || undefined,
     influenceHeader: toSectionHeader(a.influenceHeader, locale, l) ?? null,
-    influenceText: localized(a.influenceText, locale)[l] || undefined,
+    influenceText: localized(a.influenceText)[l] || undefined,
     fishingHeader: toSectionHeader(a.fishingHeader, locale, l) ?? null,
-    fishingText: localized(a.fishingText, locale)[l] || undefined,
+    fishingText: localized(a.fishingText)[l] || undefined,
     fishingRules: (a.fishingRules || []).map((r) => locText(r.text, l)),
     fishingRefugeMapImage: a.fishingRefugeMapImage ? mediaUrl(a.fishingRefugeMapImage) : undefined,
     recommendationsHeader: toSectionHeader(a.recommendationsHeader, locale, l) ?? null,
@@ -1219,18 +1218,18 @@ export function transformGoodPracticesPage(
     tips: (a.tips || []).map((r) => locText(r.text, l)),
     campaign: a.campaign
       ? {
-          title: localized(a.campaign.title, locale)[l],
-          description: localized(a.campaign.description, locale)[l] || undefined,
+          title: localized(a.campaign.title)[l],
+          description: localized(a.campaign.description)[l] || undefined,
           logo: a.campaign.logo ? mediaUrl(a.campaign.logo) : undefined,
           url: a.campaign.url || undefined,
-          linkLabel: localized(a.campaign.linkLabel, locale)[l] || undefined,
+          linkLabel: localized(a.campaign.linkLabel)[l] || undefined,
         }
       : null,
     finalCta: a.finalCta
       ? {
-          title: localized(a.finalCta.title, locale)[l],
-          description: localized(a.finalCta.description, locale)[l],
-          buttonLabel: localized(a.finalCta.buttonLabel, locale)[l],
+          title: localized(a.finalCta.title)[l],
+          description: localized(a.finalCta.description)[l],
+          buttonLabel: localized(a.finalCta.buttonLabel)[l],
           buttonLink: a.finalCta.buttonLink || '#',
         }
       : null,

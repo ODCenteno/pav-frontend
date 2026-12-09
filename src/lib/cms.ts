@@ -34,8 +34,6 @@ import {
 // change; re-exported so the public API of `cms.ts` is unchanged.
 import {
   STRAPI_URL,
-  buildUrl,
-  cachedFetch,
   clearCmsCache,
   CmsError,
   rethrowIfFatal,
@@ -58,24 +56,6 @@ export { getGoodPracticesPage } from './cms/goodPractices';
 
 export async function getSiteSettings() {
   return (await import('../config/siteSettings')).getSiteSettings();
-}
-
-async function _getSiteSettingsCms(): Promise<{
-  contact: { email: string; phone: string; phoneRaw: string; whatsapp: string; address: string };
-  social: { instagram: string; facebook: string; googleMaps: string };
-  metadata: { siteName: string; defaultTitle: string; defaultDescription: string };
-  seo: { keywords: string; ogImage: string; ogUrl: string; author: string; themeColor: string };
-  branding: { logoImage: string; logoShortName: string };
-}> {
-  const gs = await getGlobalSettings();
-  if (gs) return gs as any;
-  return {
-    contact: { email: "info@guiacomunidadesloretanas.com", phone: "+52 614 123 4567", phoneRaw: "+526141234567", whatsapp: "526141234567", address: "Puerto Agua Verde, BCS, México" },
-    social: { instagram: "https://instagram.com/guiacomunidadesloretanas", facebook: "https://facebook.com/guiacomunidadesloretanas", googleMaps: "https://maps.google.com/?q=Puerto+Agua+Verde" },
-    metadata: { siteName: "Puerto Agua Verde", defaultTitle: "Puerto Agua Verde - Community Directory", defaultDescription: "Directory for services and points of interest in Puerto Agua Verde and Rancho San Cosme." },
-    seo: { keywords: "BCS, Puerto Agua Verde, Rancho San Cosme, Directorio, Turismo, Servicios", ogImage: "", ogUrl: "https://guiacomunidadesloretanas.com", author: "ODCenteno", themeColor: "#5A8A80" },
-    branding: { logoImage: "", logoShortName: SITE_BRAND_NAME },
-  };
 }
 
 export async function getSiteSettingsDirect(): Promise<{
@@ -266,7 +246,7 @@ export async function getSiteContent(key: string, locale: string = 'es-MX'): Pro
       locale,
     });
     if (!item) return null;
-    return transformSiteContent(item, locale);
+    return transformSiteContent(item);
   });
 }
 
@@ -299,7 +279,7 @@ export async function getSiteContents(keys: string[], locale: string = 'es-MX'):
     // Index results by key for fast lookup
     const byKey = new Map<string, SiteContent>();
     for (const item of res.data) {
-      const transformed = transformSiteContent(item, locale);
+      const transformed = transformSiteContent(item);
       byKey.set(transformed.key, transformed);
     }
 
@@ -674,15 +654,6 @@ export function deriveCategoriesFromListings(listings: Listing[]): Category[] {
     }
   }
   return Array.from(seen.values()).sort((a, b) => (a.order || 0) - (b.order || 0));
-}
-
-/**
- * @deprecated Prefer deriveCategoriesFromListings(listings) when listings
- * are already loaded. This variant still works but may trigger an extra
- * listings fetch via getListingsFallback().
- */
-export function getCategoriesWithFallback(locale: string = 'es-MX'): Category[] {
-  return deriveCategoriesFromListings(getListingsFallback());
 }
 
 /**

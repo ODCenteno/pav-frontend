@@ -208,7 +208,7 @@ expect(out.name.en).toBe("Experiencias");
           extraData: { mission: { 'es-MX': "M-ES", en: "M-EN" } },
         },
       };
-      const out = transformSiteContent(item, "es");
+      const out = transformSiteContent(item);
       expect(out.id).toBe("1");
       expect(out.documentId).toBe("abc");
       expect(out.key).toBe("about-values");
