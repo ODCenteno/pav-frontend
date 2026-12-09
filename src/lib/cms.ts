@@ -558,12 +558,37 @@ export async function getHomepage(locale: string = 'es-MX'): Promise<HomepageDat
   });
 }
 
+/** Rendered homepage sections that the CMS left empty. */
+function emptyHomepageSections(cms: HomepageData): string[] {
+  const blank = (value: string | undefined) => !value || !value.trim();
+  const empty: string[] = [];
+  if (blank(cms.hero.title)) empty.push('hero');
+  if (blank(cms.quickFacts.header.title) || cms.quickFacts.items.length === 0) empty.push('quickFacts');
+  if (blank(cms.mapSection.title)) empty.push('mapSection');
+  if (blank(cms.finalCta.title)) empty.push('finalCta');
+  return empty;
+}
+
+/**
+ * Homepage from the CMS, completed field by field with the built-in copy.
+ *
+ * Outside the dev fallback the built-in copy is a deliberate safety net (see
+ * the "intentional fallbacks only warn" strict-build tests), but it must not
+ * hide missing content: every section it fills is named in a build warning.
+ * A missing single type is already reported by the CMS client.
+ */
 export async function getHomepageWithFallback(locale: string = 'es-MX'): Promise<HomepageData> {
   const fromCms = await getHomepage(locale);
-  if (fromCms) {
-    return mergeHomepage(fromCms, getHomepageFallback(locale));
+  if (!fromCms) return getHomepageFallback(locale);
+
+  const empty = emptyHomepageSections(fromCms);
+  if (empty.length > 0 && !useDevFallback()) {
+    console.warn(
+      `[build-guard] ⚠️  homepage (${locale}): the CMS entry has no content for ${empty.join(', ')}; ` +
+        `serving the built-in copy. Fill these sections in the ${locale} homepage entry in Strapi.`,
+    );
   }
-  return getHomepageFallback(locale);
+  return mergeHomepage(fromCms, getHomepageFallback(locale));
 }
 
 /**

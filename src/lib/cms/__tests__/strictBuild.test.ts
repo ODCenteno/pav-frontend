@@ -241,6 +241,45 @@ describe("intentional fallbacks only warn", () => {
     expect(warn).toHaveBeenCalled();
   });
 
+  it("names every homepage section it fills from the built-in copy", async () => {
+    // Production es-MX today: the entry exists but only the region map is set.
+    fetchMock.mockResolvedValue(
+      json({
+        data: {
+          id: 16,
+          hero: null,
+          quickFactsHeader: null,
+          quickFacts: [],
+          mapSection: null,
+          finalCta: null,
+          regionMapImage: { url: "/uploads/map.png" },
+        },
+      }),
+    );
+    const home = await settle(getHomepageWithFallback("es-MX"));
+    expect(home.hero.title).toBeTruthy();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/\[build-guard\].*homepage \(es-MX\).*hero, quickFacts, mapSection, finalCta/),
+    );
+  });
+
+  it("does not warn when the CMS homepage is complete", async () => {
+    fetchMock.mockResolvedValue(
+      json({
+        data: {
+          id: 13,
+          hero: { title: "Hero", titleHighlight: "H", description: "D", ctaLabel: "Go", ctaLink: "/" },
+          quickFactsHeader: { title: "Facts", subtitle: "S" },
+          quickFacts: [{ title: "T", value: "V", description: "D" }],
+          mapSection: { title: "Map", description: "D", buttonLabel: "B", buttonUrl: "#" },
+          finalCta: { title: "CTA", description: "D", buttonLabel: "B", buttonLink: "#" },
+        },
+      }),
+    );
+    await settle(getHomepageWithFallback("en"));
+    expect(warn).not.toHaveBeenCalledWith(expect.stringMatching(/homepage/));
+  });
+
   it("serves default site settings when site-global answers the admin HTML", async () => {
     fetchMock.mockResolvedValue(adminHtml());
     const settings = await settle(getSiteSettings());
@@ -270,6 +309,13 @@ describe("dev and fallback builds behave as before", () => {
     const communities = await settle(getCommunities("es-MX"));
     expect(communities.map((c) => c.slug)).toEqual(["puerto-agua-verde", "rancho-san-cosme"]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("fills an empty homepage quietly in dev", async () => {
+    fetchMock.mockResolvedValue(json({ data: { id: 16, hero: null, quickFacts: [] } }));
+    const home = await settle(getHomepageWithFallback("es-MX"));
+    expect(home.quickFacts.items.length).toBeGreaterThan(0);
+    expect(warn).not.toHaveBeenCalledWith(expect.stringMatching(/homepage/));
   });
 
   it("still returns null for a missing detail in dev", async () => {
